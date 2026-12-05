@@ -1,57 +1,33 @@
-# Requirements and acceptance criteria | Illustrative BA artefact
+# Requirements and traceability
 
-This document is **not** evidence of interviews with actual company stakeholders. These user stories are developed for a simulated internal reporting initiative.
+*Proposed requirements for assumed users. They were not gathered from real stakeholders, and no sign-off took place.*
 
-## Assumed stakeholders
+## Functional requirements
 
-- Executive sponsor: wants concise performance and risks, with verifiable figures.
-- Finance partner: wants correct finance ratios and controlled reporting definitions.
-- Operations lead: needs asset retirement volume, process measures and investigation questions.
-- Sustainability/IT asset owner: needs evidence of tracked recoveries and disposition gaps.
-- Data analyst/reporting team: wants reproducible source lineage and explicit controls.
-
-## Prioritized backlog
-
-| ID | Priority | Business need | User story | Acceptance criteria | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| BA-01 | Must | Understand purpose | As a new viewer, I need a plain-language explanation before using filters. | Scope, data units and synthetic disclaimer visible on first screen. | app.py introduction |
-| BA-02 | Must | Correct comparable KPIs | As a finance partner, I need efficiency and margin with controlled definitions. | Formula uses expenses/revenue and net_income/revenue; zero revenue rejected; units shown. | analytics.py; tests/test_analytics.py |
-| BA-03 | Must | Traceable measures | As a reviewer, I need to recompute a KPI without trusting the chart. | For each listed measure, original fields, source file, formula, independent result and PASS/FAIL/N/A appear. | metric_audit.py; evidence_views.py |
-| BA-04 | Must | Data-quality transparency | As a process owner, I need exceptions made visible. | Duplicated bank-quarter, missing values and recycled mass above retirement fail the load. | analytics.py; test suite |
-| BA-05 | Must | Financial controls literacy | As an assessor, I need to see a simple cash ledger reconcile to a statement. | Opening + deposits − withdrawals = calculated close; difference shown; artificial CAD 25 mismatch flagged. | finance_controls.py; tests/test_controls.py |
-| BA-06 | Must | Budget exceptions | As a budget owner, I need to see which categories exceed targets. | Monthly category actuals and budget variances shown; over-budget categories identifiable. | finance_controls.py |
-| BA-07 | Should | Consistent targets | As a sponsor, I need transparent KPI rules. | Four finance and four device metrics, with sample targets stored separately in JSON and no baseline labelled N/A. | config/targets.json |
-| BA-08 | Should | Comparative view | As an operations analyst, I need to identify potential investigation candidates. | Selected quarter shown; bubble size explained; no causality claimed. | app.py |
-| BA-09 | Should | Sensitivity analysis | As an executive, I need to test assumptions before approving action. | Expense and recycling changes are labelled hypothetical; net income not assumed to improve. | analytics.py |
-| BA-10 | Should | Stakeholder relevance | As a BA, I need questions tailored to decision-makers. | Five fictional roles display a distinct business question and engagement method. | app.py |
-| BA-11 | Must | Repeatable verification | As a reviewer, I need to detect accidental calculation regressions. | Automated test suite and workflow source in GitHub; results must be observed before claiming passed CI. | tests; .github/workflows/quality.yml |
-| BA-12 | Could | Narrative | As a busy viewer, I want a short summary in plain English. | Narrative generated from data without claiming unobserved causes. | analytics.py |
-
-## Example test scenarios
-
-**TS-01:** Select RBC 2026-Q1. The expense-to-revenue rate should be 7900 / 15000 × 100 = 52.6667% (display rounded).
-
-**TS-02:** Select RBC 2026-Q2. Total retired device mass should be 4000 + 2800 + 3300 = 10,100 kg and recycling should be 9100 / 10100 × 100 ≈ 90.0990%.
-
-**TS-03:** Request Q1 revenue growth. Show N/A rather than 0% or an arbitrary growth rate.
-
-**TS-04:** Select October 2026 cash controls. Ledger closing balance should equal sample statement closing balance, CAD 4,392.
-
-**TS-05:** Toggle the artificial CAD 25 statement error. The reconciliation should flag CAD 25, without writing to any CSV.
-
-**TS-06:** Q2 six-institution efficiency must be total expenses ÷ total revenue, not the mean of their individual rates.
-
-**TS-07:** If a fictional input contains more recycled mass than total retired mass, loading should fail with a clear validation message.
+| ID | Priority | Requirement | Acceptance criterion (Given / When / Then) | Page | Rule or KPI | Test |
+|---|---|---|---|---|---|---|
+| REQ-01 | Must | Reject data that would make calculation unsafe, and list every problem | Given a lot with zero weight, when the data loads, then loading stops and the problem is listed with its CSV line | All (error message) | R07 load checks | `test_data.LoadCheckTests` |
+| REQ-02 | Must | Flag lots with no receipt after 30 days | Given a lot retired 31 days ago with no receipt, when rules run, then it appears as R01, High, owner IT asset manager; at 30 days it does not | Asset disposition controls | R01, K3 | `test_rules.test_thirty_day_boundary_for_missing_receipt` |
+| REQ-03 | Must | Show certificate coverage for data-bearing lots, counting lots with no receipt | Given a data-bearing lot due a certificate with no receipt, when K4 is calculated, then it is in the denominator and not the numerator | Summary, Controls | R05, K4 | `test_kpis.test_certificate_coverage_denominator_is_all_data_bearing_lots_due` |
+| REQ-04 | Must | Find every planted defect and raise no false alarms | Given the synthetic data, when rules run, then flagged records equal `defect_key.csv` exactly, and the clean quarter has zero exceptions | Controls | R01–R10 | `test_rules.PlantedDefectTests` |
+| REQ-05 | Must | Give every exception an owner, severity, age and next step | Given any exception, when the register is shown, then these fields are filled | Controls | All rules | `test_rules.test_every_rule_has_an_owner_and_action` |
+| REQ-06 | Must | Portfolio KPIs weight larger institutions more | Given six institutions, when K1 is calculated for the portfolio, then it equals total expense ÷ total revenue, not the average of six ratios | Summary, Performance | K1–K8 | `test_kpis.test_portfolio_ratio_is_total_over_total` |
+| REQ-07 | Must | Recalculate key KPIs independently | Given the raw CSVs, when K1, K3 and K4 are calculated in SQL, then they match pandas to 9 decimal places | Definitions (KPI proof) | K1, K3, K4 | `test_kpis.test_sql_matches_pandas` |
+| REQ-08 | Should | Explain changes in disposal cost | Given two quarters, when the bridge runs, then volume effect + rate effect = total change | Cost and vendors, Summary | K8 | `test_kpis.BridgeTests` |
+| REQ-09 | Should | Show status in words and symbols, with a near-limit flag | Given K3 at 97.6% (target 98, watch 95), then status is Watch and Near limit | All | All | `test_kpis.StatusTests` |
+| REQ-10 | Should | A duplicate receipt must not double count weight or cost | Given a lot with two receipts, then weight and cost come from the first receipt only | Cost and vendors | R02, K7, K8 | `test_kpis.test_duplicate_receipt_does_not_double_count_weight_or_cost` |
+| REQ-11 | Should | Let a user check a file before loading it | Given an uploaded CSV with three problems, then all three are listed | Definitions (Check a file) | R07 | `test_data.test_all_problems_are_listed_not_just_the_first` |
+| REQ-12 | Could | Reuse the rule engine for another domain | Given purchase orders and invoices with planted defects, then the same engine finds exactly those defects | — | A01–A06 | `test_generalization` |
+| REQ-13 | Could | Download a one-page report pack and the exception register | Given any selection, when the user clicks download, then an HTML report or CSV is produced | Summary, Controls | — | `test_app` (pages run) |
 
 ## Non-functional requirements
 
-- **Integrity:** no false pass labels for missing comparatives; source amounts must remain unchanged by simulator controls.
-- **Interpretability:** explanatory units, labels and methods available to nontechnical stakeholders.
-- **Reproducibility:** no paid API, private keys or live external dependencies.
-- **Privacy:** only fictional financial records committed; no actual personal statements.
-- **Accessibility:** visible text contrast and keyboard-accessible native Streamlit controls.
-- **Portability:** run with Python/Streamlit locally or in Streamlit Community Cloud once tested.
-
-## Outstanding gaps for a real employer
-
-Add evidence of actual requirements elicitation, SQL queries/data model, stakeholder sign-off, UAT records, and measurable real-world outcomes only after conducting those activities. Do not retroactively imply they happened in this exercise.
+| ID | Requirement | How it is met |
+|---|---|---|
+| NFR-01 | Status is never shown by colour alone | Every badge has a word and a symbol (✓ ▲ ✕) |
+| NFR-02 | Institution colours are safe for colour-blind readers and echo no brand | Six hues validated for colour-vision-deficiency separation; tables give exact values |
+| NFR-03 | No real company or personal data | Fictional names; synthetic data; banner on every page |
+| NFR-04 | Text from data files cannot inject markup | All values placed in HTML are escaped |
+| NFR-05 | Reproducible | Fixed seed; a test regenerates the data and compares it with the committed files |
+| NFR-06 | Works on Python 3.11 and 3.12 | CI test matrix; pinned dependency versions |
+| NFR-07 | Usable on a phone | Responsive CSS; manual check at 375 px still required |

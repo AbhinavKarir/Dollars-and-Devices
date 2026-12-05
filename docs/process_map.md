@@ -1,45 +1,35 @@
-# Current and target process | Conceptual simulation
+# Process map: current and future state
 
-This is a **designed example**, not an observed workflow at a bank or company.
+*Conceptual. Not an observed process at any organisation.*
 
-## Before: weak reporting process
+## Current state (assumed)
 
-~~~mermaid
+```mermaid
 flowchart TD
-A[Finance and IT files arrive] --> B[Analyst copies values into spreadsheet]
-B --> C[Charts and KPI cards]
-C --> D[Presentation to stakeholders]
-D --> E{Can the figures be traced?}
-E -->|No| F[Manual rework and clarification]
-E -->|Yes| G[Discussion]
-~~~
+A[Asset retired; register updated] --> B[Lot shipped to vendor]
+B --> C[Vendor emails receipt / certificate]
+C --> D[Paperwork filed in a shared folder]
+D --> E{Anyone compares register and receipts?}
+E -->|Rarely, by hand| F[Gaps found months later, if at all]
+E -->|No| G[Unknown exposure]
+```
 
-Weaknesses: inconsistent KPI definitions, manually copied numbers, missing checks, undocumented denominator and unclear exception ownership.
+**Pain points:** no single view of missing receipts or certificates, no owner for each gap, no ageing, and vendor cost not compared.
 
-## After: prototype process
+## Future state (this prototype)
 
-~~~mermaid
+```mermaid
 flowchart TD
-A[Raw synthetic financial and asset files] --> B[Validate schema units and unique keys]
-B --> C{Valid data?}
-C -->|No| D[Stop and display source exception]
-C -->|Yes| E[Calculate documented KPIs]
-E --> F[Independently recompute and compare]
-F --> G{Arithmetic matches?}
-G -->|No| H[Flag discrepancy and investigate]
-G -->|Yes| I[Show performance and target exceptions]
-I --> J[Stakeholder interprets context]
-J --> K[Assign investigation and next action]
-~~~
+A[Asset register export] --> C[Load checks]
+B[Vendor receipts export] --> C
+C -->|Unsafe data| X[Stop and list every problem]
+C -->|OK| D[Run business rules R01-R10]
+D --> E[Exception register: rule, owner, age, next step]
+E --> F[Owner investigates]
+F --> G[Status updated: Investigating / Resolved]
+D --> H[KPIs and cost bridge]
+H --> I[Executive summary and report pack]
+G --> I
+```
 
-## Example handoff and decision
-
-Operations notices increasing retired-device mass. IT asset management checks the source inventory and refresh schedule. The sustainability lead checks recycler evidence. The finance partner validates whether related expense movements share a time period. The BA documents the next question, owner and follow-up decision, instead of asserting causality from a scatter plot.
-
-## Future-state evaluation criteria
-
-- KPI explanation and raw source are recoverable within two clicks.
-- Invalid or unmatched source records cannot silently populate executive charts.
-- Unavailable comparisons have a distinct N/A state.
-- Every hypothetical target is clearly labelled as a prototype assumption.
-- All discrepancy examples have a visible expected-versus-actual comparison.
+**Handoffs:** the IT asset manager chases receipts (R01, R03, R08). The information security lead chases certificates (R05). The operations controller corrects records (R02, R04, R06). Procurement reviews vendors (R09). Finance queries invoices (R10).

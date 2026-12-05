@@ -1,0 +1,142 @@
+{
+  "domain": "Asset disposition controls",
+  "report_date": "2026-10-20",
+  "expected": {
+    "table": "asset_lots",
+    "id": "lot_id",
+    "date": "retired_date",
+    "label": "Retired lot",
+    "date_label": "retirement"
+  },
+  "actual": {
+    "table": "receipts",
+    "id": "receipt_id",
+    "date": "received_date",
+    "label": "Vendor receipt",
+    "date_label": "receipt"
+  },
+  "key": "lot_id",
+  "context_columns": [
+    "institution_id"
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "name": "Retired lot has no receipt",
+      "type": "missing_match",
+      "grace_days": 30,
+      "severity": "High",
+      "owner": "IT asset manager",
+      "action": "Contact the vendor and request the receipt; if the lot cannot be found, open a lost-asset investigation."
+    },
+    {
+      "id": "R02",
+      "name": "Lot receipted more than once",
+      "type": "duplicate",
+      "severity": "Medium",
+      "owner": "Operations controller",
+      "action": "Check for a double posting and void the duplicate receipt."
+    },
+    {
+      "id": "R03",
+      "name": "Received weight differs from expected",
+      "type": "tolerance",
+      "expected_column": "expected_weight_kg",
+      "actual_column": "received_weight_kg",
+      "tolerance_pct": 5,
+      "severity": "Medium",
+      "owner": "IT asset manager",
+      "action": "Ask the vendor to reweigh, and compare the lot contents with the asset register."
+    },
+    {
+      "id": "R04",
+      "name": "Receipt dated before retirement",
+      "type": "date_order",
+      "severity": "Medium",
+      "owner": "Operations controller",
+      "action": "Check both source records and correct the wrong date."
+    },
+    {
+      "id": "R05",
+      "name": "Data-bearing lot has no destruction certificate",
+      "type": "required_flag",
+      "when_column": "contains_data_media",
+      "when_value": "Y",
+      "flag_column": "certificate_received",
+      "flag_value": "Y",
+      "grace_days": 30,
+      "severity": "Critical",
+      "owner": "Information security lead",
+      "action": "Escalate to the vendor, obtain the certificate and hold payment until it arrives.",
+      "flag_label": "destruction certificate"
+    },
+    {
+      "id": "R06",
+      "name": "Receipt for a lot not in the register",
+      "type": "orphan",
+      "severity": "Medium",
+      "owner": "Operations controller",
+      "action": "Find the correct lot or reject the receipt."
+    },
+    {
+      "id": "R08",
+      "name": "Weight per unit implausible for device type",
+      "type": "range_per_unit",
+      "value_column": "expected_weight_kg",
+      "count_column": "quantity",
+      "category_column": "device_type",
+      "ranges": {
+        "desktop": [
+          6,
+          14
+        ],
+        "laptop": [
+          1.2,
+          3.5
+        ],
+        "monitor": [
+          3,
+          9
+        ],
+        "printer": [
+          6,
+          40
+        ],
+        "atm": [
+          300,
+          900
+        ]
+      },
+      "severity": "Low",
+      "owner": "IT asset manager",
+      "action": "Check the device type recorded for the lot."
+    },
+    {
+      "id": "R09",
+      "name": "Vendor not on the approved list",
+      "type": "allowed_values",
+      "column": "vendor_id",
+      "reference_table": "vendors",
+      "reference_column": "vendor_id",
+      "reference_filter": {
+        "approved": "Y"
+      },
+      "severity": "High",
+      "owner": "Procurement partner",
+      "action": "Review how the lot reached this vendor and whether the vendor should be approved or stopped."
+    },
+    {
+      "id": "R10",
+      "name": "Cost per kg far above vendor median",
+      "type": "outlier_vs_median",
+      "numerator": "disposal_cost_cad",
+      "denominator": "received_weight_kg",
+      "group_column": "vendor_id",
+      "multiple": 3,
+      "severity": "Low",
+      "owner": "Finance partner",
+      "action": "Query the invoice with the vendor before payment."
+    }
+  ],
+  "load_checks": "Missing columns, blank required values, unreadable numbers or dates, and zero or negative quantities, weights or amounts stop the load (rule R07). These problems make calculation unsafe, so they are rejected rather than reported."
+}

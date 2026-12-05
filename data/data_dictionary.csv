@@ -1,0 +1,39 @@
+table,column,meaning,unit,allowed_values,example
+institutions,institution_id,Code for a fictional institution,code,INST-A to INST-F,INST-A
+institutions,name,Fictional institution name,text,any,Northlake Bank
+institutions,size_tier,Relative size used only to shape the synthetic data,text,Large / Mid / Small,Large
+vendors,vendor_id,Code for a fictional disposal vendor,code,VEN-1 to VEN-4,VEN-2
+vendors,name,Fictional vendor name,text,any,Greyfield Asset Services
+vendors,approved,Whether the vendor is on the approved list,flag,Y / N,Y
+quarterly_financials,institution_id,Institution the row belongs to,code,an institution_id,INST-C
+quarterly_financials,quarter,Calendar quarter,YYYY-Qn,2024-Q4 to 2026-Q3,2026-Q3
+quarterly_financials,revenue_cad_m,Total revenue for the quarter,CAD millions,> 0,2612
+quarterly_financials,non_interest_expense_cad_m,Operating costs excluding interest paid and credit-loss provisions,CAD millions,> 0,1557
+quarterly_financials,net_income_cad_m,Profit after provisions and tax,CAD millions,any number,551
+quarterly_financials,source_note,Where the row came from,text,any,Synthetic: scripts/make_data.py
+quarterly_financials,refreshed_at,Date the row was last loaded,date,YYYY-MM-DD,2026-10-19
+asset_lots,lot_id,Unique code for a retired lot (a batch of the same device type),code,LOT-nnnn,LOT-0213
+asset_lots,institution_id,Institution that retired the lot,code,an institution_id,INST-B
+asset_lots,retired_date,Date the lot was retired from service,date,YYYY-MM-DD,2026-07-14
+asset_lots,device_type,Kind of device in the lot,text,desktop / laptop / monitor / printer / atm,laptop
+asset_lots,quantity,Number of devices in the lot,units,> 0,64
+asset_lots,expected_weight_kg,Weight recorded by the asset system before shipping,kg,> 0,149.2
+asset_lots,contains_data_media,Lot includes drives or other storage that could hold customer data,flag,Y / N,Y
+asset_lots,site_type,Where the devices came from,text,Branch / Head office / Data centre / ATM network,Branch
+receipts,receipt_id,Unique code for a vendor receipt,code,REC-nnnnn,REC-00211
+receipts,lot_id,Lot the receipt claims to cover,code,a lot_id (rule R06 flags unknown ones),LOT-0213
+receipts,vendor_id,Vendor that received the lot,code,a vendor_id (rule R09 flags unapproved ones),VEN-1
+receipts,received_date,Date the vendor recorded receiving the lot,date,YYYY-MM-DD (rule R04 flags dates before retirement),2026-07-23
+receipts,received_weight_kg,Weight the vendor recorded on receipt,kg,> 0 (rule R03 compares with expected weight),151.0
+receipts,recycled_weight_kg,Weight the vendor recorded as recycled or reused,kg,0 to received weight,138.4
+receipts,certificate_received,Whether a data-destruction certificate has been received,flag,Y / N / Not required,Y
+receipts,disposal_cost_cad,Amount invoiced for handling the lot,CAD,>= 0 (rule R10 flags outliers),214.37
+exception_log,exception_id,Exception the status applies to (rule ID and record ID),code,Rnn:record_id,R05:REC-00149
+exception_log,status,Workflow status,text,Open / Investigating / Resolved,Investigating
+exception_log,updated_on,Date the status last changed,date,YYYY-MM-DD,2026-10-14
+exception_log,note,Short note from the owner,text,any,Owner contacted; awaiting response
+defect_key,defect_id,ID of a deliberately planted defect (used by tests only),code,Dnn-n,D03-2
+defect_key,defect_type,Kind of defect planted,code,D01 to D10,D03
+defect_key,rule_id,Rule that must catch the defect,code,R01 to R10,R03
+defect_key,record_id,Record that was broken,code,a lot_id or receipt_id,REC-00064
+defect_key,description,What was changed,text,any,Received weight is 88% of expected
