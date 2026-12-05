@@ -1,0 +1,30 @@
+defect_id,defect_type,rule_id,record_id,description
+D08-1,D08,R08,LOT-0088,ATM lot recorded as laptops; weight per unit is impossible for a laptop
+D08-2,D08,R08,LOT-0133,ATM lot recorded as laptops; weight per unit is impossible for a laptop
+D01-1,D01,R01,LOT-0331,Retired lot has no vendor receipt
+D01-2,D01,R01,LOT-0332,Retired lot has no vendor receipt
+D01-3,D01,R01,LOT-0240,Retired lot has no vendor receipt
+D01-4,D01,R01,LOT-0181,Retired lot has no vendor receipt
+D01-5,D01,R01,LOT-0064,Retired lot has no vendor receipt
+D01-6,D01,R01,LOT-0307,Retired lot has no vendor receipt
+D02-1,D02,R02,LOT-0248,Lot has two receipts (possible double posting)
+D02-2,D02,R02,LOT-0209,Lot has two receipts (possible double posting)
+D02-3,D02,R02,LOT-0308,Lot has two receipts (possible double posting)
+D03-1,D03,R03,REC-00351,Received weight is 109% of expected
+D03-2,D03,R03,REC-00356,Received weight is 88% of expected
+D03-3,D03,R03,REC-00052,Received weight is 109% of expected
+D03-4,D03,R03,REC-00227,Received weight is 82% of expected
+D03-5,D03,R03,REC-00159,Received weight is 88% of expected
+D04-1,D04,R04,REC-00163,Receipt date is earlier than the retirement date
+D04-2,D04,R04,REC-00292,Receipt date is earlier than the retirement date
+D05-1,D05,R05,REC-00217,Data-bearing lot has no destruction certificate
+D05-2,D05,R05,REC-00261,Data-bearing lot has no destruction certificate
+D05-3,D05,R05,REC-00230,Data-bearing lot has no destruction certificate
+D05-4,D05,R05,REC-00333,Data-bearing lot has no destruction certificate
+D09-1,D09,R09,REC-00196,Lot sent to a vendor that is not approved
+D09-2,D09,R09,REC-00063,Lot sent to a vendor that is not approved
+D10-1,D10,R10,REC-00339,Cost per kg is more than three times the vendor median
+D10-2,D10,R10,REC-00136,Cost per kg is more than three times the vendor median
+D10-3,D10,R10,REC-00193,Cost per kg is more than three times the vendor median
+D06-1,D06,R06,REC-80000,Receipt points to a lot that is not in the asset register
+D06-2,D06,R06,REC-80001,Receipt points to a lot that is not in the asset register
