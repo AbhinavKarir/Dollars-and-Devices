@@ -1,0 +1,82 @@
+{
+  "domain": "Accounts payable (second domain, proves the engine is reusable)",
+  "report_date": "2026-10-20",
+  "expected": {
+    "table": "purchase_orders",
+    "id": "po_id",
+    "date": "po_date",
+    "label": "Purchase order",
+    "date_label": "order"
+  },
+  "actual": {
+    "table": "invoices",
+    "id": "invoice_id",
+    "date": "invoice_date",
+    "label": "Supplier invoice",
+    "date_label": "invoice"
+  },
+  "key": "po_id",
+  "context_columns": [
+    "department"
+  ],
+  "rules": [
+    {
+      "id": "A01",
+      "name": "Purchase order has no invoice",
+      "type": "missing_match",
+      "grace_days": 45,
+      "severity": "Medium",
+      "owner": "Accounts payable clerk",
+      "action": "Ask the supplier whether the order was delivered and billed."
+    },
+    {
+      "id": "A02",
+      "name": "Order invoiced more than once",
+      "type": "duplicate",
+      "severity": "High",
+      "owner": "Accounts payable lead",
+      "action": "Stop the second payment and contact the supplier."
+    },
+    {
+      "id": "A03",
+      "name": "Invoice amount differs from order",
+      "type": "tolerance",
+      "expected_column": "amount_cad",
+      "actual_column": "amount_cad",
+      "tolerance_pct": 2,
+      "severity": "Medium",
+      "owner": "Accounts payable clerk",
+      "action": "Hold the invoice and confirm the price with the buyer."
+    },
+    {
+      "id": "A04",
+      "name": "Invoice dated before the order",
+      "type": "date_order",
+      "severity": "Medium",
+      "owner": "Accounts payable lead",
+      "action": "Check whether work started before approval."
+    },
+    {
+      "id": "A05",
+      "name": "Invoice for an order that does not exist",
+      "type": "orphan",
+      "severity": "High",
+      "owner": "Accounts payable lead",
+      "action": "Reject the invoice unless a valid order is found."
+    },
+    {
+      "id": "A06",
+      "name": "Supplier not approved",
+      "type": "allowed_values",
+      "column": "supplier_id",
+      "reference_table": "suppliers",
+      "reference_column": "supplier_id",
+      "reference_filter": {
+        "approved": "Y"
+      },
+      "severity": "High",
+      "owner": "Procurement partner",
+      "action": "Review how the invoice reached an unapproved supplier."
+    }
+  ]
+}
