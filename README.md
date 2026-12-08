@@ -64,6 +64,8 @@ The data is synthetic, and the users and their decisions are assumed. No stakeho
 
 ## How this was built
 
-[`learning-log/`](learning-log/) holds the Python, pandas, Plotly and Streamlit exercises written while learning (Days 1–11). The current dashboard was developed with substantial help from an AI assistant (Anthropic's Claude), under the author's direction. The design decisions, assumptions and limitations are documented in `docs/`.
+I set the direction and made the key decisions: the business question, who the dashboard is for, the focus on making every number readable for a non-technical audience, the visual style (navy and blue palette, no bank logos, an editorial feel), and which of the proposed KPIs, rules and features to keep. That thinking draws on my Bachelor of Business Administration in Project Management and my internship experience.
+
+I used an AI coding assistant (Anthropic's Claude) to write most of the current Python code, run the tests and draft the documentation, working from my direction. I review every change before it is merged. I think using today's tools well is part of the job: they let one analyst deliver more, provided the analyst understands and can explain the result. [`learning-log/`](learning-log/) holds the Python, pandas, Plotly and Streamlit exercises I wrote by hand while learning (Days 1–11), and I am working through every module line by line using the [code walkthrough](docs/walkthrough/README.md). Design decisions, assumptions and limitations are documented in `docs/`.
 
 **Project by Abhinav Karir.**
