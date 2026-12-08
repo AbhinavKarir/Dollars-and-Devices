@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from dollars_devices import fmt
+from dollars_devices.explain import kpi_steps
 
 NAVY, BLUE, TEAL = "#142D4E", "#2459B8", "#087F78"
 INK, MUTED, LINE, SURFACE = "#172B45", "#52657A", "#D6DFEA", "#F5F7FA"
@@ -46,6 +47,7 @@ h3 {font-size: 1.05rem !important; font-weight: 650 !important;}
 .finding .label {font-size: .68rem; letter-spacing: .12em; color: #52657A; font-weight: 700;}
 .finding .headline {font-size: 1.02rem; font-weight: 650; color: #142D4E; margin: 8px 0 6px; line-height: 1.35;}
 .finding .body {font-size: .86rem; color: #3D5068; line-height: 1.55;}
+.tile {min-height: 178px;}
 .tile .name {font-size: .8rem; color: #52657A; font-weight: 500; min-height: 2.2em;}
 .tile .value {font-size: 1.7rem; font-weight: 650; color: #142D4E; font-variant-numeric: tabular-nums; margin: 4px 0 8px;}
 .tile .foot {font-size: .76rem; color: #52657A; margin-top: 8px; font-variant-numeric: tabular-nums;}
@@ -87,23 +89,40 @@ def finding_card(finding: dict) -> str:
             f'<div class="body">{escape(finding["body"])}</div></div>')
 
 
-def kpi_tile(row) -> str:
-    """One KPI card: name, value, status badge, and target / last quarter underneath."""
+def kpi_tile(row, question: str = "") -> str:
+    """One KPI card: name, value, status badge, and target / last quarter underneath.
+
+    Hovering over the name shows the business question the KPI answers.
+    """
     if row.unit == "count":
         foot = f"Target {fmt.kpi(row.target, row.unit)} · at the report date"
     else:
         foot = f"Target {fmt.kpi(row.target, row.unit)} · Last quarter {fmt.kpi(row.last_quarter, row.unit)}"
-    return (f'<div class="card tile"><div class="name">{escape(row.id)} · {escape(row.name)}</div>'
+    return (f'<div class="card tile"><div class="name" title="{escape(question)}">{escape(row.id)} · {escape(row.name)}</div>'
             f'<div class="value">{fmt.kpi(row.value, row.unit)}</div>{badge(row.status, row.near_limit)}'
             f'<div class="foot">{foot}</div></div>')
 
 
-def tiles(rows, per_row: int = 4) -> None:
+def tiles(rows, kpis: dict | None = None, per_row: int = 4) -> None:
+    """Show KPI cards in rows. With `kpis` (id -> config), each card gets a
+    "How is this calculated?" button that lists the steps with the real numbers."""
     rows = list(rows)
     for start in range(0, len(rows), per_row):
         columns = st.columns(per_row)
         for column, row in zip(columns, rows[start:start + per_row]):
-            column.html(kpi_tile(row))
+            kpi = (kpis or {}).get(row.id)
+            column.html(kpi_tile(row, kpi["question"] if kpi else ""))
+            if kpi:
+                with column.popover("How is this calculated?", width="stretch"):
+                    show_steps(kpi, {"value": row.value, "numerator": row.numerator,
+                                     "denominator": row.denominator})
+
+
+def show_steps(kpi: dict, result: dict) -> None:
+    """The plain-English calculation for one KPI, as a numbered list."""
+    st.markdown(f"**{kpi['id']} {kpi['name']}**: {kpi['question']}")
+    st.markdown("\n".join(f"{n}. {step}" for n, step in enumerate(kpi_steps(kpi, result), start=1)))
+    st.caption(f"Formula: {kpi['formula']}. Owner: {kpi['owner']}.")
 
 
 def chart_layout(fig: go.Figure, height: int = 360, **kwargs) -> go.Figure:
@@ -131,6 +150,9 @@ COLUMN_LABELS = {
     "age_days": "Age (days)", "status": "Status", "owner": "Owner", "detail": "What is wrong",
     "action": "Next step", "status_note": "Latest note", "vendor": "Vendor", "approved": "Approved",
     "lots": "Lots", "near_limit": "Near limit", "numerator": "Numerator", "denominator": "Denominator",
+    "id": "ID", "name": "Name", "type": "Type", "question": "Question it answers", "formula": "Formula",
+    "unit": "Unit", "direction": "Better when", "target": "Target", "watch_limit": "Watch limit",
+    "materiality": "Materiality",
 }
 
 

@@ -4,6 +4,7 @@ import streamlit as st
 
 from dollars_devices import fmt
 from dollars_devices.app_state import bundle, filters
+from dollars_devices.explain import load_glossary, terms_for
 from dollars_devices.kpis import previous_quarter
 from dollars_devices.ui import BLUE, NAVY, NEUTRAL_BAR, TEAL, chart_layout, page_header, show_chart, table
 from dollars_devices.variance import cost_bridge
@@ -69,6 +70,9 @@ else:
           cost=st.column_config.NumberColumn("Cost (CAD)", format="$%,.0f"),
           cost_per_kg=st.column_config.NumberColumn("CAD per kg", format="$%.2f"),
           recovery_pct=st.column_config.NumberColumn("Recovery rate (K7)", format="%.1f%%"))
+
+with st.expander("Terms used on this page"):
+    st.markdown(terms_for(["Volume effect", "Rate effect", "Recovery rate", "Lot"], load_glossary()))
 
 st.subheader("Invoices and vendors to query")
 register = data["register"]

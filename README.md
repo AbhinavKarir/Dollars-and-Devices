@@ -22,9 +22,11 @@ The dashboard answers this for six fictional institutions over eight quarters (2
 | Performance | How do institutions compare? Ranking against target and peer median, 8-quarter trend, four standard comparisons |
 | Asset disposition controls | Which lots are not accounted for, and who owns the fix? Exception register with ageing, filters, evidence and CSV export |
 | Cost and vendors | What drove the change in cost? Volume vs rate bridge, cost per kg by vendor, invoices to query |
-| Definitions and data quality | Where does each number come from? KPI proof with an SQL cross-check, KPI and rule catalogues, data quality scorecard, data dictionary, file checker |
+| Definitions and data quality | Where does each number come from? KPI proof with an SQL cross-check, KPI and rule catalogues, how each rule works (with its code), data quality scorecard, data dictionary, glossary, file checker |
 
 ![Asset disposition controls](docs/images/controls.png)
+
+**Built to be understood:** every KPI card has a *How is this calculated?* button that walks through the calculation with the real numbers. Each finding links to the evidence behind it, and each page lists the terms it uses.
 
 ## How it works
 
@@ -46,11 +48,13 @@ data/*.csv ──► load checks ──► rule engine ──► exception regis
 ```sh
 python -m pip install -r requirements-dev.txt
 streamlit run app.py
-python -m unittest discover -s tests -t . -v     # 29 tests
+python -m unittest discover -s tests -t . -v     # 37 tests
 python scripts/make_data.py                      # rebuild the synthetic data (same seed, same files)
 ```
 
 ## Documents
+
+**New to the code? Start with the [code walkthrough](docs/walkthrough/README.md):** one plain-English page per module, with line-by-line explanations and self-test questions.
 
 [Case study](docs/case_study.md) · [Business case](docs/business_case.md) · [Requirements and traceability](docs/requirements.md) · [Business rules](docs/business_rules.md) · [Process map](docs/process_map.md) · [Decisions, assumptions and risks](docs/decision_log.md) · [UAT script](docs/uat_script.md) · [Adapting to another domain](docs/adapting.md) · [Data dictionary](data/data_dictionary.csv)
 

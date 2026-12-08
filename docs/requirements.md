@@ -19,6 +19,8 @@
 | REQ-11 | Should | Let a user check a file before loading it | Given an uploaded CSV with three problems, then all three are listed | Definitions (Check a file) | R07 | `test_data.test_all_problems_are_listed_not_just_the_first` |
 | REQ-12 | Could | Reuse the rule engine for another domain | Given purchase orders and invoices with planted defects, then the same engine finds exactly those defects | — | A01–A06 | `test_generalization` |
 | REQ-13 | Could | Download a one-page report pack and the exception register | Given any selection, when the user clicks download, then an HTML report or CSV is produced | Summary, Controls | — | `test_app` (pages run) |
+| REQ-14 | Should | Explain every KPI step by step with the real numbers | Given K3 for 2026-Q3, when the user opens How is this calculated?, then it shows the denominator, numerator, division and the reason for the status | Summary, Controls, Performance, Definitions | All KPIs | `test_explain.StepTests` |
+| REQ-15 | Should | Link each finding to its evidence, and define every term a page uses | Given the R05 finding, when the user clicks its button, then the register opens filtered to R05; every term listed on a page exists in the glossary | Summary, all pages | — | `test_explain.LinkAndGlossaryTests` |
 
 ## Non-functional requirements
 

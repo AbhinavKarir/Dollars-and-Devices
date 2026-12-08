@@ -4,6 +4,7 @@ from html import escape
 import streamlit as st
 
 from dollars_devices.app_state import bundle, filters
+from dollars_devices.explain import load_glossary, terms_for
 from dollars_devices.findings import build_findings
 from dollars_devices.kpis import kpi_table
 from dollars_devices.quality import weakest
@@ -18,8 +19,12 @@ page_header(f"Executive summary · {scope} · {quarter}", "What needs attention 
             "where it held data, destroyed with a certificate? And what did that cost?")
 
 findings = build_findings(data, quarter, institution)
-for column, finding in zip(st.columns(3), findings):
+for number, (column, finding) in enumerate(zip(st.columns(3), findings)):
     column.html(finding_card(finding))
+    link = finding.get("link")
+    if link and column.button(link["label"] + " →", key=f"finding_link_{number}", width="stretch"):
+        st.session_state.update(link["state"])      # pre-set the filters on the next page
+        st.switch_page(link["page"])
 
 action = findings[0].get("action")
 if action:
@@ -28,8 +33,9 @@ if action:
 
 st.subheader(f"KPIs for lots retired in {quarter}")
 table = kpi_table(data["kpis"], data["data"], quarter, institution).set_index("id")
-tiles(table.loc[["K3", "K4", "K5", "K6"]].reset_index().itertuples())
-tiles(table.loc[["K7", "K8", "K1", "K2"]].reset_index().itertuples())
+kpis = {k["id"]: k for k in data["kpis"]}
+tiles(table.loc[["K3", "K4", "K5", "K6"]].reset_index().itertuples(), kpis)
+tiles(table.loc[["K7", "K8", "K1", "K2"]].reset_index().itertuples(), kpis)
 st.caption("K6 counts exceptions open more than 30 days at the report date, across all quarters. "
            "K1 and K2 are cost context from quarterly financials.")
 
@@ -42,10 +48,17 @@ right.download_button("Download report pack", report_pack_html(data, quarter, in
                       file_name=f"report_pack_{quarter}.html", mime="text/html",
                       help="A one-page summary you can open in a browser or print to PDF.")
 
+with st.expander("Terms used on this page"):
+    st.markdown(terms_for(["Lot", "Due", "Data-bearing", "Destruction certificate", "Exception", "Near limit",
+                           "Weighted (total over total)", "Volume effect", "Rate effect", "Synthetic data"],
+                          load_glossary()))
+
 with st.expander("How to read this page"):
     st.markdown(
         "- **Findings** are written from a fixed template: what changed, by how much, compared with what, "
         "who owns it and the next step. They never claim a cause the data cannot show.\n"
+        "- **How is this calculated?** under each KPI shows the calculation step by step with the real numbers. "
+        "Hover over a KPI's name to see the question it answers.\n"
         "- **Status** uses a word and a symbol, not colour alone: ✓ On target, ▲ Watch, ✕ Off target. "
         "*Near limit* means the KPI missed the next better status by less than its materiality threshold.\n"
         "- **Portfolio figures** divide totals by totals, so larger institutions count for more.\n"

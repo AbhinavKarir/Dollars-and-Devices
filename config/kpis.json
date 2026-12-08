@@ -1,60 +1,13 @@
 {
   "note": "Targets and limits are case-study assumptions, not banking standards. Change them here; no code changes are needed.",
   "kpis": [
-    {
-      "id": "K1", "name": "Efficiency ratio", "group": "Cost context", "source": "financials", "type": "ratio",
-      "numerator": "non_interest_expense_cad_m", "denominator": "revenue_cad_m", "scale": 100, "unit": "%",
-      "direction": "lower", "target": 56, "watch_limit": 58, "materiality": 0.25, "owner": "Finance partner",
-      "question": "How much operating cost does it take to earn one dollar of revenue?",
-      "formula": "non-interest expense / revenue x 100"
-    },
-    {
-      "id": "K2", "name": "Cost-growth gap", "group": "Cost context", "source": "financials", "type": "growth_gap",
-      "numerator": "non_interest_expense_cad_m", "denominator": "revenue_cad_m", "scale": 1, "unit": "pp",
-      "direction": "lower", "target": 0, "watch_limit": 1, "materiality": 0.1, "owner": "Finance partner",
-      "question": "Are costs growing faster than revenue compared with last quarter?",
-      "formula": "expense growth % - revenue growth % (percentage points)"
-    },
-    {
-      "id": "K3", "name": "Asset match rate", "group": "Disposition control", "source": "lots", "type": "ratio",
-      "numerator": "is_matched", "denominator": "is_due", "scale": 100, "unit": "%",
-      "direction": "higher", "target": 98, "watch_limit": 95, "materiality": 0.5, "owner": "IT asset manager",
-      "question": "Can we show exactly one vendor receipt for every lot retired more than 30 days ago?",
-      "formula": "lots due with exactly one receipt / lots retired more than 30 days ago x 100"
-    },
-    {
-      "id": "K4", "name": "Certificate coverage", "group": "Disposition control", "source": "lots", "type": "ratio",
-      "numerator": "has_certificate", "denominator": "is_certificate_due", "scale": 100, "unit": "%",
-      "direction": "higher", "target": 100, "watch_limit": 98, "materiality": 0.5, "owner": "Information security lead",
-      "question": "Is there destruction proof for every data-bearing lot that should have one by now?",
-      "formula": "data-bearing lots with a certificate / data-bearing lots due a certificate (including lots with no receipt) x 100"
-    },
-    {
-      "id": "K5", "name": "Weight variance rate", "group": "Disposition control", "source": "lots", "type": "ratio",
-      "numerator": "is_weight_variance", "denominator": "has_receipt", "scale": 100, "unit": "%",
-      "direction": "lower", "target": 2, "watch_limit": 4, "materiality": 0.5, "owner": "IT asset manager",
-      "question": "Does what the vendor received match what we sent?",
-      "formula": "receipted lots outside the weight tolerance / receipted lots x 100"
-    },
-    {
-      "id": "K6", "name": "Exceptions open over 30 days", "group": "Disposition control", "source": "exceptions", "type": "count",
-      "scale": 1, "unit": "count", "direction": "lower", "target": 0, "watch_limit": 2, "materiality": 0, "owner": "Operations controller",
-      "question": "Are problems being resolved, or piling up?",
-      "formula": "count of exceptions not resolved and detected more than 30 days ago"
-    },
-    {
-      "id": "K7", "name": "Recovery rate", "group": "Cost and vendors", "source": "lots", "type": "ratio",
-      "numerator": "recycled_kg", "denominator": "received_kg", "scale": 100, "unit": "%",
-      "direction": "higher", "target": 90, "watch_limit": 87, "materiality": 0.5, "owner": "Sustainability lead",
-      "question": "What share of received weight did vendors record as recycled or reused?",
-      "formula": "recycled kg / received kg x 100"
-    },
-    {
-      "id": "K8", "name": "Disposal cost per kg", "group": "Cost and vendors", "source": "lots", "type": "ratio",
-      "numerator": "disposal_cost_cad", "denominator": "received_kg", "scale": 1, "unit": "CAD/kg",
-      "direction": "lower", "target": 1.5, "watch_limit": 1.65, "materiality": 0.03, "owner": "Finance partner",
-      "question": "Is disposal cost per kilogram in line with what we expect to pay?",
-      "formula": "disposal cost / received kg"
-    }
+    {"id": "K1", "name": "Efficiency ratio", "group": "Cost context", "source": "financials", "type": "ratio", "numerator": "non_interest_expense_cad_m", "denominator": "revenue_cad_m", "scale": 100, "unit": "%", "direction": "lower", "target": 56, "watch_limit": 58, "materiality": 0.25, "owner": "Finance partner", "question": "How much operating cost does it take to earn one dollar of revenue?", "formula": "non-interest expense / revenue x 100", "numerator_label": "non-interest expense", "numerator_unit": "CAD m", "denominator_label": "revenue", "denominator_unit": "CAD m"},
+    {"id": "K2", "name": "Cost-growth gap", "group": "Cost context", "source": "financials", "type": "growth_gap", "numerator": "non_interest_expense_cad_m", "denominator": "revenue_cad_m", "scale": 1, "unit": "pp", "direction": "lower", "target": 0, "watch_limit": 1, "materiality": 0.1, "owner": "Finance partner", "question": "Are costs growing faster than revenue compared with last quarter?", "formula": "expense growth % - revenue growth % (percentage points)", "numerator_label": "expense growth vs last quarter", "numerator_unit": "%", "denominator_label": "revenue growth vs last quarter", "denominator_unit": "%"},
+    {"id": "K3", "name": "Asset match rate", "group": "Disposition control", "source": "lots", "type": "ratio", "numerator": "is_matched", "denominator": "is_due", "scale": 100, "unit": "%", "direction": "higher", "target": 98, "watch_limit": 95, "materiality": 0.5, "owner": "IT asset manager", "question": "Can we show exactly one vendor receipt for every lot retired more than 30 days ago?", "formula": "lots due with exactly one receipt / lots retired more than 30 days ago x 100", "numerator_label": "lots due with exactly one vendor receipt", "numerator_unit": "lots", "denominator_label": "lots retired more than 30 days before the report date", "denominator_unit": "lots"},
+    {"id": "K4", "name": "Certificate coverage", "group": "Disposition control", "source": "lots", "type": "ratio", "numerator": "has_certificate", "denominator": "is_certificate_due", "scale": 100, "unit": "%", "direction": "higher", "target": 100, "watch_limit": 98, "materiality": 0.5, "owner": "Information security lead", "question": "Is there destruction proof for every data-bearing lot that should have one by now?", "formula": "data-bearing lots with a certificate / data-bearing lots due a certificate (including lots with no receipt) x 100", "numerator_label": "data-bearing lots due a certificate that have one", "numerator_unit": "lots", "denominator_label": "data-bearing lots due a certificate, including lots with no receipt", "denominator_unit": "lots"},
+    {"id": "K5", "name": "Weight variance rate", "group": "Disposition control", "source": "lots", "type": "ratio", "numerator": "is_weight_variance", "denominator": "has_receipt", "scale": 100, "unit": "%", "direction": "lower", "target": 2, "watch_limit": 4, "materiality": 0.5, "owner": "IT asset manager", "question": "Does what the vendor received match what we sent?", "formula": "receipted lots outside the weight tolerance / receipted lots x 100", "numerator_label": "receipted lots more than 5% away from the expected weight", "numerator_unit": "lots", "denominator_label": "lots with at least one vendor receipt", "denominator_unit": "lots"},
+    {"id": "K6", "name": "Exceptions open over 30 days", "group": "Disposition control", "source": "exceptions", "type": "count", "scale": 1, "unit": "count", "direction": "lower", "target": 0, "watch_limit": 2, "materiality": 0, "owner": "Operations controller", "question": "Are problems being resolved, or piling up?", "formula": "count of exceptions not resolved and detected more than 30 days ago", "numerator_label": "exceptions not resolved and open more than 30 days", "numerator_unit": "exceptions"},
+    {"id": "K7", "name": "Recovery rate", "group": "Cost and vendors", "source": "lots", "type": "ratio", "numerator": "recycled_kg", "denominator": "received_kg", "scale": 100, "unit": "%", "direction": "higher", "target": 90, "watch_limit": 87, "materiality": 0.5, "owner": "Sustainability lead", "question": "What share of received weight did vendors record as recycled or reused?", "formula": "recycled kg / received kg x 100", "numerator_label": "weight the vendors recorded as recycled or reused", "numerator_unit": "kg", "denominator_label": "weight the vendors received", "denominator_unit": "kg"},
+    {"id": "K8", "name": "Disposal cost per kg", "group": "Cost and vendors", "source": "lots", "type": "ratio", "numerator": "disposal_cost_cad", "denominator": "received_kg", "scale": 1, "unit": "CAD/kg", "direction": "lower", "target": 1.5, "watch_limit": 1.65, "materiality": 0.03, "owner": "Finance partner", "question": "Is disposal cost per kilogram in line with what we expect to pay?", "formula": "disposal cost / received kg", "numerator_label": "disposal cost invoiced", "numerator_unit": "CAD", "denominator_label": "weight the vendors received", "denominator_unit": "kg"}
   ]
 }

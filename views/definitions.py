@@ -1,4 +1,5 @@
 """Page 5: where does each number come from, and can I trust it?"""
+import inspect
 import io
 
 import pandas as pd
@@ -7,9 +8,11 @@ import streamlit as st
 from dollars_devices import fmt
 from dollars_devices.app_state import bundle, filters
 from dollars_devices.data import DATA_DIR, SCHEMAS, validate
+from dollars_devices.explain import load_glossary, terms_for
 from dollars_devices.kpis import kpi_value, scoped
+from dollars_devices.rules import RULE_TYPES
 from dollars_devices.sql_checks import sql_kpis
-from dollars_devices.ui import page_header
+from dollars_devices.ui import page_header, show_steps, table
 
 data = bundle()
 quarter, institution, scope = filters(data["names"])
@@ -18,8 +21,8 @@ page_header("Definitions and data quality", "Where does each number come from, a
             "Every KPI and rule shown here is read from the same configuration files the dashboard runs on, "
             "so these definitions cannot drift away from the calculations.")
 
-proof, catalogue, rules_tab, quality_tab, dictionary_tab, upload_tab = st.tabs(
-    ["KPI proof", "KPI catalogue", "Business rules", "Data quality", "Data dictionary", "Check a file"])
+proof, catalogue, rules_tab, quality_tab, dictionary_tab, glossary_tab, upload_tab = st.tabs(
+    ["KPI proof", "KPI catalogue", "Business rules", "Data quality", "Data dictionary", "Glossary", "Check a file"])
 
 with proof:
     st.markdown("Pick a KPI to see the numbers behind it, then check it against an independent SQL calculation.")
@@ -36,6 +39,8 @@ with proof:
                     f"**{fmt.kpi(result['value'], kpi['unit'])}**")
     else:
         st.markdown(f"Count at the report date = **{fmt.kpi(result['value'], kpi['unit'])}**")
+    with st.expander("Explain the calculation step by step", expanded=True):
+        show_steps(kpi, result)
 
     sql = sql_kpis(data["report_date"])
     match = sql[(sql["kpi"] == kpi_id) & (sql["quarter"] == quarter)]
@@ -62,16 +67,35 @@ with proof:
 
 with catalogue:
     st.markdown("Targets and limits are case-study assumptions stored in `config/kpis.json`.")
-    st.dataframe(pd.DataFrame(data["kpis"])[["id", "name", "question", "formula", "unit", "direction", "target",
-                                             "watch_limit", "materiality", "owner"]],
-                 hide_index=True, width="stretch")
+    table(pd.DataFrame(data["kpis"])[["id", "name", "question", "formula", "unit", "direction", "target",
+                                      "watch_limit", "materiality", "owner"]])
 
 with rules_tab:
     st.markdown("Rules are stored in `config/rules.json`. One function handles each rule *type*, "
                 "so the same engine also runs an accounts-payable example in `config/ap/`.")
     rules = pd.DataFrame(data["rules_config"]["rules"])
-    st.dataframe(rules[["id", "name", "type", "severity", "owner", "action"]], hide_index=True, width="stretch")
+    table(rules[["id", "name", "type", "severity", "owner", "action"]])
     st.markdown(f"**Load checks (R07):** {data['rules_config']['load_checks']}")
+
+    st.markdown("#### How a rule works")
+    by_id = {r["id"]: r for r in data["rules_config"]["rules"]}
+    rule_id = st.selectbox("Rule", list(by_id), format_func=lambda r: f"{r} {by_id[r]['name']}", key="explain_rule")
+    rule = by_id[rule_id]
+    check = RULE_TYPES[rule["type"]]
+    st.markdown(f"**What it checks:** {inspect.getdoc(check)}")
+    settings = {k: v for k, v in rule.items() if k not in ("id", "name", "type", "severity", "owner", "action")}
+    if settings:
+        st.markdown("**Settings from config/rules.json:** " + "; ".join(f"`{k}` = {v}" for k, v in settings.items()))
+    st.markdown(f"**If it fires:** {rule['severity']} severity, owned by the {rule['owner']}. Next step: {rule['action']}")
+    example = data["register"][data["register"]["rule_id"] == rule_id].head(1)
+    if example.empty:
+        st.markdown("**Example from the data:** this rule has not fired.")
+    else:
+        row = example.iloc[0]
+        st.markdown(f"**Example from the data:** `{row['record_id']}`: {row['detail']}.")
+    st.markdown(f"**The code that runs every `{rule['type']}` rule** (in `dollars_devices/rules.py`; explained line "
+                "by line in `docs/walkthrough/02_rule_engine.md`):")
+    st.code(inspect.getsource(check), language="python")
 
 with quality_tab:
     st.markdown("Each table is scored on standard data-quality dimensions. Scores below 100% point to "
@@ -87,6 +111,10 @@ with quality_tab:
 
 with dictionary_tab:
     st.dataframe(pd.read_csv(DATA_DIR / "data_dictionary.csv"), hide_index=True, width="stretch")
+
+with glossary_tab:
+    st.markdown("Plain-English meanings of the terms used across the dashboard (from `config/glossary.json`).")
+    st.markdown(terms_for(list(load_glossary()), load_glossary()))
 
 with upload_tab:
     st.markdown("Upload a CSV to check it against the same load rules the dashboard uses. "

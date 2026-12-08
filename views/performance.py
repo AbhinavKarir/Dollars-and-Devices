@@ -6,7 +6,8 @@ import streamlit as st
 
 from dollars_devices import fmt
 from dollars_devices.app_state import bundle, filters
-from dollars_devices.kpis import by_institution, comparisons, trend
+from dollars_devices.explain import load_glossary, terms_for
+from dollars_devices.kpis import by_institution, comparisons, kpi_value, trend
 from dollars_devices.status import status
 from dollars_devices.ui import (
     BLUE,
@@ -18,6 +19,7 @@ from dollars_devices.ui import (
     chart_layout,
     page_header,
     show_chart,
+    show_steps,
     table,
 )
 
@@ -28,7 +30,8 @@ choices = {k["id"]: k for k in data["kpis"] if k["type"] != "count"}
 page_header(f"Performance · {scope} · {quarter}", "How do institutions compare?",
             "Pick a KPI to rank the six institutions against the target and the peer median, then see the trend.")
 
-kpi_id = st.segmented_control("KPI", list(choices), default="K3", key="perf_kpi",
+st.session_state.setdefault("perf_kpi", "K3")     # K3 first, unless a finding link chose another KPI
+kpi_id = st.segmented_control("KPI", list(choices), key="perf_kpi",
                               format_func=lambda k: f"{k} {choices[k]['name']}") or "K3"
 kpi = choices[kpi_id]
 unit = kpi["unit"]
@@ -36,6 +39,8 @@ st.markdown(f"**{kpi['question']}**  \nFormula: `{kpi['formula']}` · "
             f"{'Higher' if kpi['direction'] == 'higher' else 'Lower'} is better · Owner: {kpi['owner']}")
 
 c = comparisons(kpi, data["data"], quarter, institution, data["names"])
+with st.popover(f"How is {kpi_id} calculated for {scope}?"):
+    show_steps(kpi, kpi_value(kpi, data["data"], quarter, institution))
 label, near = status(c["current"], kpi)
 cols = st.columns(5)
 cols[0].html(f'<div class="card tile"><div class="name">{escape(scope)}</div><div class="value">'
@@ -79,6 +84,10 @@ fig.add_hline(y=kpi["target"], line=dict(color=NAVY, width=1, dash="dash"))
 show_chart(chart_layout(fig, height=400))
 st.caption("Each line is one institution; the thick navy line is the weighted portfolio. "
            "The dashed line is the target. Use the table below for exact values.")
+
+with st.expander("Terms used on this page"):
+    st.markdown(terms_for(["Target", "Watch limit", "Near limit", "Materiality", "Peer median",
+                           "Weighted (total over total)", "Percentage point (pp)"], load_glossary()))
 
 with st.expander("Show the data"):
     table(ranks.iloc[::-1][["institution", "value", "numerator", "denominator", "status", "near_limit"]],

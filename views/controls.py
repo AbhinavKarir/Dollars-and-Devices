@@ -3,6 +3,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from dollars_devices.app_state import bundle, filters
+from dollars_devices.explain import load_glossary, terms_for
 from dollars_devices.kpis import kpi_table
 from dollars_devices.ui import BLUE, chart_layout, page_header, show_chart, table, tiles
 
@@ -18,7 +19,7 @@ page_header(f"Asset disposition controls · {scope}", "Which retired lots are no
             "with a rule, an owner, an age and a next step.")
 
 kpis = kpi_table(data["kpis"], data["data"], quarter, institution).set_index("id")
-tiles(kpis.loc[["K3", "K4", "K5", "K6"]].reset_index().itertuples())
+tiles(kpis.loc[["K3", "K4", "K5", "K6"]].reset_index().itertuples(), {k["id"]: k for k in data["kpis"]})
 st.caption(f"K3 to K5 are for lots retired in {quarter}. The register below covers every quarter.")
 
 open_rows = register[register["status"] != "Resolved"]
@@ -46,7 +47,7 @@ with right:
 
 st.subheader("Exception register")
 f1, f2, f3, f4 = st.columns(4)
-rules = f1.multiselect("Rule", sorted(register["rule_id"].unique()))
+rules = f1.multiselect("Rule", sorted(register["rule_id"].unique()), key="register_rules")
 severities = f2.multiselect("Severity", ["Critical", "High", "Medium", "Low"])
 statuses = f3.multiselect("Status", ["Open", "Investigating", "Resolved"], default=["Open", "Investigating"])
 ages = f4.multiselect("Age", ["0–15 days", "16–30 days", "Over 30 days"])
@@ -83,6 +84,10 @@ with st.expander("Inspect the evidence behind an exception"):
             st.write(f"No vendor receipt for {key}.")
         else:
             st.dataframe(receipt_rows, hide_index=True, width="stretch")
+
+with st.expander("Terms used on this page"):
+    st.markdown(terms_for(["Asset register", "Vendor receipt", "Lot", "Due", "Grace period", "Matched", "Exception",
+                           "Orphan receipt", "Severity", "Owner", "Report date"], load_glossary()))
 
 st.caption("Statuses come from a synthetic workflow log (data/exception_log.csv). Resolved exceptions stay "
            "in the register until the source record is corrected, so the audit trail is kept.")

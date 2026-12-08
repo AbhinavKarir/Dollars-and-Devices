@@ -40,6 +40,8 @@ def exception_finding(bundle: dict, institution=None) -> dict:
         "headline": f"{top['rule_name']}: {top['count']} open {plural}",
         "body": f"{top['severity']} severity. Owner: {top['owner']}. Next step: {top['action']}",
         "action": top["action"],
+        "link": {"page": "views/controls.py", "label": f"Open the {top['rule_id']} exceptions",
+                 "state": {"register_rules": [top["rule_id"]]}},
     }
 
 
@@ -67,6 +69,8 @@ def kpi_finding(bundle: dict, quarter: str, institution=None) -> dict:
         "body": (f"Last quarter {fmt.kpi(c['last_quarter'], unit)}; same quarter last year "
                  f"{fmt.kpi(c['last_year'], unit)}; peer median {fmt.kpi(c['peer_median'], unit)}.{near_text} "
                  f"Owner: {kpi['owner']}."),
+        "link": {"page": "views/performance.py", "label": f"Compare institutions on {kpi['id']}",
+                 "state": {"perf_kpi": kpi["id"]}},
     }
 
 
@@ -89,6 +93,7 @@ def cost_finding(bundle: dict, quarter: str, institution=None) -> dict:
                  f"(${b['previous_rate']:.2f} → ${b['current_rate']:.2f} per kg). The larger driver is {lever}. "
                  "The rate effect also includes changes in device and vendor mix, and lots still in transit "
                  "are not yet costed."),
+        "link": {"page": "views/costs.py", "label": "See the cost bridge", "state": {}},
     }
 
 
