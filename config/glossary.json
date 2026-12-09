@@ -5,6 +5,7 @@
   "Data-bearing": "A device that contains drives or other storage that could hold customer data (desktops, laptops and ATMs in this case).",
   "Destruction certificate": "A document from the vendor confirming the data storage was destroyed. It proves the document exists, not that the work was done.",
   "Due": "Old enough that a receipt should exist: retired more than 30 days before the report date (the grace period).",
+  "Custody chain": "The steps every retired lot should pass: retired, received by a vendor, handled by an approved vendor and, if it held data, destroyed with a certificate. Each step uses the same lot facts as the KPIs.",
   "Grace period": "How long a record is allowed to be missing before it counts as an exception (30 days here).",
   "Matched": "A lot that is due and has exactly one vendor receipt.",
   "Exception": "A record that breaks a business rule. Each one gets a rule, a severity, an owner, an age and a next step.",

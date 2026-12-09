@@ -38,7 +38,7 @@ def report_pack_html(bundle: dict, quarter: str, institution: str | None = None)
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Dollars &amp; Devices report pack: {escape(quarter)}</title><style>{STYLE}</style></head><body>
 <h1>Asset disposition controls: report pack</h1>
-<div>{escape(scope)} · {escape(quarter)} · report date {escape(bundle['report_date'])}</div>
+<div>{escape(scope)}, {escape(quarter)}, report date {escape(bundle['report_date'])}</div>
 <div class="banner">All data is synthetic and every institution and vendor is fictional. Targets are case-study assumptions.</div>
 <h2>Findings</h2>{cards}
 <h2>KPIs ({escape(quarter)})</h2>

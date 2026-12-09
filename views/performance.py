@@ -27,7 +27,7 @@ data = bundle()
 quarter, institution, scope = filters(data["names"])
 choices = {k["id"]: k for k in data["kpis"] if k["type"] != "count"}
 
-page_header(f"Performance · {scope} · {quarter}", "How do institutions compare?",
+page_header(f"Performance for {scope}, {quarter}", "How do institutions compare?",
             "Pick a KPI to rank the six institutions against the target and the peer median, then see the trend.")
 
 st.session_state.setdefault("perf_kpi", "K3")     # K3 first, unless a finding link chose another KPI
@@ -35,8 +35,8 @@ kpi_id = st.segmented_control("KPI", list(choices), key="perf_kpi",
                               format_func=lambda k: f"{k} {choices[k]['name']}") or "K3"
 kpi = choices[kpi_id]
 unit = kpi["unit"]
-st.markdown(f"**{kpi['question']}**  \nFormula: `{kpi['formula']}` · "
-            f"{'Higher' if kpi['direction'] == 'higher' else 'Lower'} is better · Owner: {kpi['owner']}")
+st.markdown(f"**{kpi['question']}**  \nFormula: `{kpi['formula']}`.  \n"
+            f"{'Higher' if kpi['direction'] == 'higher' else 'Lower'} is better. Owner: {kpi['owner']}.")
 
 c = comparisons(kpi, data["data"], quarter, institution, data["names"])
 with st.popover(f"How is {kpi_id} calculated for {scope}?"):

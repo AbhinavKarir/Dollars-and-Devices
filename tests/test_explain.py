@@ -53,7 +53,7 @@ class LinkAndGlossaryTests(unittest.TestCase):
 
     def test_exception_finding_filters_the_register_to_its_rule(self):
         finding = build_findings(B, "2026-Q3")[0]
-        rule = finding["label"].split(" · ")[1]
+        rule = finding["label"].split()[0]
         self.assertEqual(finding["link"]["state"], {"register_rules": [rule]})
 
     def test_every_term_used_by_a_page_is_in_the_glossary(self):

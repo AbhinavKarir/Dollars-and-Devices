@@ -14,7 +14,7 @@ quarter, institution, scope = filters(data["names"])
 facts = data["facts"] if institution is None else data["facts"][data["facts"]["institution_id"] == institution]
 k8 = next(k for k in data["kpis"] if k["id"] == "K8")
 
-page_header(f"Cost and vendors · {scope} · {quarter}", "Is disposal cost in line, and what drove the change?",
+page_header(f"Cost and vendors for {scope}, {quarter}", "Is disposal cost in line, and what drove the change?",
             "The bridge splits the change in cost into a volume effect (more or less weight) and a rate effect "
             "(more or less paid per kilogram), so you know which lever to pull.")
 

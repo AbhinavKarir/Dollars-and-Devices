@@ -26,7 +26,7 @@ def exception_finding(bundle: dict, institution=None) -> dict:
     """The most severe group of open exceptions."""
     rows = open_exceptions(bundle["register"], institution)
     if rows.empty:
-        return {"label": "FINDING 01 · CONTROLS · CLEAR", "tone": "good",
+        return {"label": "Controls", "tone": "good",
                 "headline": "No open exceptions",
                 "body": "Every rule passed or every exception has been resolved for this selection."}
     groups = rows.groupby(["rule_id", "rule_name", "severity", "owner", "action"]).agg(
@@ -35,7 +35,7 @@ def exception_finding(bundle: dict, institution=None) -> dict:
     top = groups.sort_values(["order", "count"], ascending=[True, False]).iloc[0]
     plural = "exception" if top["count"] == 1 else "exceptions"
     return {
-        "label": f"FINDING 01 · {top['rule_id']} · OLDEST OPEN {top['oldest']} DAYS",
+        "label": f"{top['rule_id']} exceptions, oldest open {top['oldest']} days",
         "tone": "bad" if top["severity"] in ("Critical", "High") else "watch",
         "headline": f"{top['rule_name']}: {top['count']} open {plural}",
         "body": f"{top['severity']} severity. Owner: {top['owner']}. Next step: {top['action']}",
@@ -63,7 +63,7 @@ def kpi_finding(bundle: dict, quarter: str, institution=None) -> dict:
     else:
         headline = f"{kpi['name']} is {fmt.kpi(value, unit)} in {quarter} against a {fmt.kpi(kpi['target'], unit)} target"
     return {
-        "label": f"FINDING 02 · {kpi['id']} · {label.upper()}",
+        "label": f"{kpi['id']} {label.lower()}" if label != ON else f"{kpi['id']} on target",
         "tone": {"Off target": "bad", "Watch": "watch"}.get(label, "good"),
         "headline": headline,
         "body": (f"Last quarter {fmt.kpi(c['last_quarter'], unit)}; same quarter last year "
@@ -78,7 +78,7 @@ def cost_finding(bundle: dict, quarter: str, institution=None) -> dict:
     """Why disposal cost changed: volume effect vs rate effect."""
     before = previous_quarter(quarter)
     if before not in bundle["quarters"]:
-        return {"label": "FINDING 03 · K8 · COST BRIDGE", "tone": "neutral",
+        return {"label": "K8 cost bridge", "tone": "neutral",
                 "headline": "No earlier quarter to compare with",
                 "body": f"{quarter} is the first quarter in the data, so no cost bridge can be calculated."}
     b = cost_bridge(bundle["facts"], quarter, before, institution)
@@ -86,7 +86,7 @@ def cost_finding(bundle: dict, quarter: str, institution=None) -> dict:
     lever = "volume (how much weight was sent)" if abs(b["volume_effect"]) >= abs(b["rate_effect"]) \
         else "rate (what was paid per kg)"
     return {
-        "label": "FINDING 03 · K8 · COST BRIDGE", "tone": "neutral",
+        "label": "K8 cost bridge", "tone": "neutral",
         "headline": f"Disposal cost {direction} {fmt.money(abs(b['change']))} against {before}",
         "body": (f"Volume effect {fmt.money(b['volume_effect'], True)} ({fmt.kg(b['previous_quantity'])} → "
                  f"{fmt.kg(b['current_quantity'])}). Rate effect {fmt.money(b['rate_effect'], True)} "

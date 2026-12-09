@@ -4,31 +4,34 @@ from html import escape
 import streamlit as st
 
 from dollars_devices.app_state import bundle, filters
+from dollars_devices.custody import custody_chain
 from dollars_devices.explain import load_glossary, terms_for
 from dollars_devices.findings import build_findings
 from dollars_devices.kpis import kpi_table
 from dollars_devices.quality import weakest
 from dollars_devices.report import report_pack_html
-from dollars_devices.ui import finding_card, page_header, tiles
+from dollars_devices.ui import custody_chain_html, finding_card, page_header, tiles
 
 data = bundle()
 quarter, institution, scope = filters(data["names"])
 
-page_header(f"Executive summary · {scope} · {quarter}", "What needs attention this quarter?",
+page_header(f"Executive summary for {scope}, lots retired in {quarter}", "What needs attention this quarter?",
             "Can the organisation prove that every retired device was received by an approved vendor and, "
             "where it held data, destroyed with a certificate? And what did that cost?")
+
+st.html(custody_chain_html(custody_chain(data["facts"], data["tables"]["vendors"], quarter, institution)))
 
 findings = build_findings(data, quarter, institution)
 for number, (column, finding) in enumerate(zip(st.columns(3), findings)):
     column.html(finding_card(finding))
     link = finding.get("link")
-    if link and column.button(link["label"] + " →", key=f"finding_link_{number}", width="stretch"):
+    if link and column.button(link["label"], key=f"finding_link_{number}", width="stretch"):
         st.session_state.update(link["state"])      # pre-set the filters on the next page
         st.switch_page(link["page"])
 
 action = findings[0].get("action")
 if action:
-    st.html(f'<div class="action" style="margin-top:14px"><div class="label">RECOMMENDED ACTION</div>'
+    st.html(f'<div class="action"><div class="label">Recommended action</div>'
             f'<div class="text">{escape(action)}</div></div>')
 
 st.subheader(f"KPIs for lots retired in {quarter}")
@@ -49,12 +52,14 @@ right.download_button("Download report pack", report_pack_html(data, quarter, in
                       help="A one-page summary you can open in a browser or print to PDF.")
 
 with st.expander("Terms used on this page"):
-    st.markdown(terms_for(["Lot", "Due", "Data-bearing", "Destruction certificate", "Exception", "Near limit",
+    st.markdown(terms_for(["Lot", "Due", "Custody chain", "Data-bearing", "Destruction certificate", "Exception", "Near limit",
                            "Weighted (total over total)", "Volume effect", "Rate effect", "Synthetic data"],
                           load_glossary()))
 
 with st.expander("How to read this page"):
     st.markdown(
+        "- **The custody chain** follows this quarter's lots through each step of disposal. "
+        "A step shows ✓ when every lot passed it, or ✕ with the number that broke it and the rule that flags them.\n"
         "- **Findings** are written from a fixed template: what changed, by how much, compared with what, "
         "who owns it and the next step. They never claim a cause the data cannot show.\n"
         "- **How is this calculated?** under each KPI shows the calculation step by step with the real numbers. "
