@@ -13,8 +13,10 @@ import streamlit as st
 from dollars_devices import fmt
 from dollars_devices.explain import kpi_steps
 
-NAVY, BLUE, TEAL = "#142D4E", "#2459B8", "#087F78"
-INK, MUTED, LINE, SURFACE = "#172B45", "#52657A", "#D6DFEA", "#F5F7FA"
+# Each colour has one job. Teal only ever means "proof exists".
+NAVY, BLUE, TEAL = "#13294B", "#2F5FA8", "#0E7C74"
+INK, MUTED, LINE, SURFACE = "#13294B", "#4F627A", "#C9D4E2", "#FBFCFE"
+RED, AMBER = "#B3261E", "#9A6300"
 NEUTRAL_BAR = "#A9BBD1"
 # Institution colours: fixed order, never brand colours, checked for colour-blind separation.
 INSTITUTION_COLOURS = {"INST-A": "#257de0", "INST-B": "#f47230", "INST-C": "#00b894",
@@ -22,47 +24,75 @@ INSTITUTION_COLOURS = {"INST-A": "#257de0", "INST-B": "#f47230", "INST-C": "#00b
 STATUS_STYLE = {  # (icon, css class) — status is never shown by colour alone
     "On target": ("✓", "good"), "Watch": ("▲", "watch"), "Off target": ("✕", "bad"), "No data": ("–", "none"),
 }
+TONE_ICON = {"good": "✓", "watch": "▲", "bad": "✕", "neutral": ""}
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-.stApp *:not([data-testid="stIconMaterial"]) {font-family: Inter, "Segoe UI", Arial, sans-serif;}
-.stApp {background: #F5F7FA; color: #172B45;}
-.block-container {max-width: 1280px; padding-top: 4rem; padding-bottom: 3rem;}
-h1, h2, h3 {color: #142D4E; letter-spacing: -0.015em;}
-h1 {font-size: 1.9rem !important; font-weight: 700 !important;}
-h2 {font-size: 1.3rem !important; font-weight: 650 !important; margin-top: 1.4rem !important;}
-h3 {font-size: 1.05rem !important; font-weight: 650 !important;}
-[data-testid="stSidebar"] {background: #EAF0F7; border-right: 1px solid #CFD9E6;}
-.eyebrow {color: #52657A; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; font-weight: 600;}
-.page-head {border-bottom: 2px solid #142D4E; padding-bottom: 14px; margin-bottom: 18px;}
-.page-head h1 {margin: 4px 0 6px; padding: 0;}
-.page-head p {color: #52657A; margin: 0; max-width: 820px;}
-.brand {font-weight: 700; letter-spacing: .12em; font-size: .8rem; color: #142D4E;}
-.synthetic {background: #E6EDF7; color: #334E6E; border-radius: 4px; padding: 8px 10px; font-size: .78rem; line-height: 1.45;}
-.card {background: #fff; border: 1px solid #D6DFEA; border-radius: 6px; padding: 16px 18px; height: 100%;}
-.finding {border-left: 4px solid #2459B8;}
-.finding.bad {border-left-color: #B42335;} .finding.watch {border-left-color: #B7791F;}
-.finding.good {border-left-color: #0F7B5F;} .finding.neutral {border-left-color: #087F78;}
-.finding .label {font-size: .68rem; letter-spacing: .12em; color: #52657A; font-weight: 700;}
-.finding .headline {font-size: 1.02rem; font-weight: 650; color: #142D4E; margin: 8px 0 6px; line-height: 1.35;}
-.finding .body {font-size: .86rem; color: #3D5068; line-height: 1.55;}
-.tile {min-height: 178px;}
-.tile .name {font-size: .8rem; color: #52657A; font-weight: 500; min-height: 2.2em;}
-.tile .value {font-size: 1.7rem; font-weight: 650; color: #142D4E; font-variant-numeric: tabular-nums; margin: 4px 0 8px;}
-.tile .foot {font-size: .76rem; color: #52657A; margin-top: 8px; font-variant-numeric: tabular-nums;}
-.badge {display: inline-block; font-size: .72rem; font-weight: 650; border-radius: 3px; padding: 3px 8px; margin-right: 4px;}
-.badge.good {color: #075B50; background: #DCF1EB;} .badge.watch {color: #6B4700; background: #FFF0CC;}
-.badge.bad {color: #9B2632; background: #FBE6E8;} .badge.none {color: #465A72; background: #EAF0F7;}
-.badge.near {color: #334E6E; background: #fff; border: 1px solid #A9BBD1;}
-.action {background: #142D4E; color: #fff; border-radius: 6px; padding: 14px 18px;}
-.action .label {font-size: .68rem; letter-spacing: .12em; color: #B9CBE3; font-weight: 700;}
-.action .text {font-size: .95rem; margin-top: 6px; line-height: 1.5;}
-.note {font-size: .82rem; color: #52657A;}
-.stDownloadButton > button {background: #2459B8; color: #fff; border: 1px solid #2459B8; border-radius: 4px; font-weight: 600;}
-.stDownloadButton > button:hover {background: #173E86; color: #fff;}
-button:focus-visible, a:focus-visible {outline: 3px solid #087F78 !important; outline-offset: 2px;}
-@media (max-width: 760px) {.block-container {padding: 1rem;} h1 {font-size: 1.5rem !important;} .tile .value {font-size: 1.4rem;}}
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap');
+.stApp *:not([data-testid="stIconMaterial"]) {font-family: "Public Sans", "Segoe UI", Arial, sans-serif;}
+.stApp {background: #FBFCFE; color: #13294B;}
+.block-container {max-width: 1240px; padding-top: 3.5rem; padding-bottom: 3rem;}
+h1, h2, h3 {color: #13294B; letter-spacing: -0.01em;}
+h1 {font-size: 2rem !important; font-weight: 700 !important; line-height: 1.2 !important;}
+h2 {font-size: 1.25rem !important; font-weight: 600 !important; margin-top: 1.6rem !important;}
+h3 {font-size: 1.05rem !important; font-weight: 600 !important;}
+[data-testid="stSidebar"] {background: #EEF2F8; border-right: 1px solid #C9D4E2;}
+
+.page-head {margin-bottom: 28px;}
+.page-head .context {color: #4F627A; font-size: .9rem;}
+.page-head h1 {margin: 2px 0 8px; padding: 0;}
+.page-head p {color: #4F627A; margin: 0; max-width: 68ch; line-height: 1.55;}
+.brand {font-family: "Source Serif 4", Georgia, serif !important; font-weight: 600; font-size: 1.2rem; color: #13294B;}
+.synthetic {border-left: 3px solid #2F5FA8; color: #33475F; padding: 2px 0 2px 10px; font-size: .8rem; line-height: 1.5;}
+.note {font-size: .84rem; color: #4F627A;}
+
+/* The custody chain: the one bold element. A line runs through four steps;
+   each segment is teal when every lot passed, red when any broke. */
+.chain {display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 36px;}
+.step {position: relative; border-top: 4px solid #13294B; padding: 22px 24px 0 0;}
+.step::before {content: ""; position: absolute; top: -11px; left: 0; width: 12px; height: 12px;
+               border-radius: 50%; background: #FBFCFE; border: 3px solid currentColor;}
+.step.start {color: #13294B;} .step.proven {color: #0E7C74; border-top-color: #0E7C74;}
+.step.broken {color: #B3261E; border-top-color: #B3261E;}
+.step .name {color: #4F627A; font-size: .88rem; font-weight: 500;}
+.step .value {color: #13294B; font-size: 2.6rem; font-weight: 600; line-height: 1.1; margin: 4px 0 2px;
+              font-variant-numeric: tabular-nums;}
+.step .of {color: #4F627A; font-size: .88rem; font-weight: 400; margin-left: 4px;}
+.step .result {font-size: .86rem; font-weight: 600; margin-top: 6px; line-height: 1.45;}
+.step .upstream {color: #4F627A; font-size: .8rem; margin-top: 2px;}
+
+/* Findings read like an audit memo: a rule above, a serif headline, plain text. */
+.finding {border-top: 1px solid #13294B; padding-top: 12px; height: 100%;}
+.finding .label {font-size: .82rem; color: #4F627A; font-weight: 500;}
+.finding .label .icon {font-weight: 700; margin-right: 4px;}
+.finding.bad .icon {color: #B3261E;} .finding.watch .icon {color: #9A6300;} .finding.good .icon {color: #0E7C74;}
+.finding .headline {font-family: "Source Serif 4", Georgia, serif !important; font-size: 1.22rem; font-weight: 600;
+                    color: #13294B; margin: 6px 0 8px; line-height: 1.3;}
+.finding .body {font-size: .9rem; color: #33475F; line-height: 1.6;}
+.action {border-left: 4px solid #2F5FA8; background: #EEF2F8; padding: 14px 18px; margin-top: 18px;}
+.action .label {font-size: .84rem; color: #4F627A; font-weight: 600;}
+.action .text {font-size: 1rem; margin-top: 4px; line-height: 1.5; color: #13294B;}
+
+/* KPI tiles: ledger columns divided by a hairline, not floating cards. */
+.tile {border-left: 1px solid #C9D4E2; padding: 4px 0 6px 16px; min-height: 150px;}
+.tile .name {font-size: .84rem; color: #4F627A; font-weight: 500; min-height: 2.4em;}
+.tile .value {font-size: 1.75rem; font-weight: 600; color: #13294B; font-variant-numeric: tabular-nums; margin: 4px 0 8px;}
+.tile .foot {font-size: .78rem; color: #4F627A; margin-top: 8px; font-variant-numeric: tabular-nums; line-height: 1.5;}
+.badge {display: inline-block; font-size: .76rem; font-weight: 600; border-radius: 2px; padding: 2px 7px; margin-right: 4px;}
+.badge.good {color: #0B5F59; background: #DDF0EE;} .badge.watch {color: #6B4700; background: #FBEFD2;}
+.badge.bad {color: #8E1F18; background: #F9E3E1;} .badge.none {color: #4F627A; background: #EEF2F8;}
+.badge.near {color: #33475F; background: transparent; border: 1px solid #A9BBD1;}
+
+.stButton > button, .stDownloadButton > button {border-radius: 3px; font-weight: 600;}
+.stDownloadButton > button {background: #2F5FA8; color: #fff; border: 1px solid #2F5FA8;}
+.stDownloadButton > button:hover {background: #234A86; color: #fff;}
+button:focus-visible, a:focus-visible {outline: 3px solid #0E7C74 !important; outline-offset: 2px;}
+@media (max-width: 760px) {
+  .block-container {padding: 3.5rem 1rem 2rem;} h1 {font-size: 1.55rem !important;}
+  .chain {grid-template-columns: 1fr; gap: 26px;} .step .value {font-size: 2rem;}
+  .tile .value {font-size: 1.4rem;}
+}
+@media (prefers-reduced-motion: reduce) {* {transition: none !important; animation: none !important;}}
 </style>
 """
 
@@ -71,8 +101,9 @@ def apply_theme() -> None:
     st.html(CSS)
 
 
-def page_header(eyebrow: str, title: str, intro: str) -> None:
-    st.html(f'<div class="page-head"><div class="eyebrow">{escape(eyebrow)}</div>'
+def page_header(context: str, title: str, intro: str) -> None:
+    """Page title as a question, with a plain line above saying what is being shown."""
+    st.html(f'<div class="page-head"><div class="context">{escape(context)}</div>'
             f'<h1>{escape(title)}</h1><p>{escape(intro)}</p></div>')
 
 
@@ -83,8 +114,11 @@ def badge(label: str, near: bool = False) -> str:
 
 
 def finding_card(finding: dict) -> str:
-    return (f'<div class="card finding {escape(finding.get("tone", "neutral"))}">'
-            f'<div class="label">{escape(finding["label"])}</div>'
+    tone = finding.get("tone", "neutral")
+    icon = TONE_ICON.get(tone, "")
+    icon_html = f'<span class="icon">{icon}</span>' if icon else ""
+    return (f'<div class="finding {escape(tone)}">'
+            f'<div class="label">{icon_html}{escape(finding["label"])}</div>'
             f'<div class="headline">{escape(finding["headline"])}</div>'
             f'<div class="body">{escape(finding["body"])}</div></div>')
 
@@ -95,10 +129,10 @@ def kpi_tile(row, question: str = "") -> str:
     Hovering over the name shows the business question the KPI answers.
     """
     if row.unit == "count":
-        foot = f"Target {fmt.kpi(row.target, row.unit)} · at the report date"
+        foot = f"Target {fmt.kpi(row.target, row.unit)}<br>Counted at the report date"
     else:
-        foot = f"Target {fmt.kpi(row.target, row.unit)} · Last quarter {fmt.kpi(row.last_quarter, row.unit)}"
-    return (f'<div class="card tile"><div class="name" title="{escape(question)}">{escape(row.id)} · {escape(row.name)}</div>'
+        foot = f"Target {fmt.kpi(row.target, row.unit)}<br>Last quarter {fmt.kpi(row.last_quarter, row.unit)}"
+    return (f'<div class="tile"><div class="name" title="{escape(question)}">{escape(row.id)} {escape(row.name)}</div>'
             f'<div class="value">{fmt.kpi(row.value, row.unit)}</div>{badge(row.status, row.near_limit)}'
             f'<div class="foot">{foot}</div></div>')
 
@@ -125,17 +159,40 @@ def show_steps(kpi: dict, result: dict) -> None:
     st.caption(f"Formula: {kpi['formula']}. Owner: {kpi['owner']}.")
 
 
+def chain_step(step: dict) -> str:
+    """One step of the custody chain: lots that passed, and what broke (with its rule)."""
+    lots = "lot" if step["of"] == 1 else "lots"
+    if step["rule"] is None:
+        css, result = "start", ""
+    elif step["broken"]:
+        css = "broken"
+        result = f'✕ {step["broken"]} {escape(step["break_text"])} ({escape(step["rule"])})'
+    else:
+        css, result = "proven", "✓ Nothing missing"
+    upstream = step.get("upstream", 0)
+    extra = f'<div class="upstream">{upstream} more have no receipt yet (counted in R01)</div>' if upstream else ""
+    of_text = lots if step["rule"] is None else f"of {step['of']} {lots}"
+    return (f'<div class="step {css}"><div class="name">{escape(step["step"])}</div>'
+            f'<div class="value">{step["passed"]}<span class="of">{of_text}</span></div>'
+            f'<div class="result">{result}</div>{extra}</div>')
+
+
+def custody_chain_html(steps: list[dict]) -> str:
+    """The four steps side by side, joined by one line."""
+    return '<div class="chain">' + "".join(chain_step(s) for s in steps) + "</div>"
+
+
 def chart_layout(fig: go.Figure, height: int = 360, **kwargs) -> go.Figure:
     """Quiet axes and grid so the data stands out."""
     settings = dict(
         height=height, margin=dict(l=8, r=24, t=16, b=8), paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
-        font=dict(family="Inter, Segoe UI, Arial, sans-serif", size=13, color=INK),
-        hoverlabel=dict(font_family="Inter, Arial, sans-serif", bgcolor="#FFFFFF"),
+        font=dict(family="Public Sans, Segoe UI, Arial, sans-serif", size=13, color=INK),
+        hoverlabel=dict(font_family="Public Sans, Arial, sans-serif", bgcolor="#FFFFFF"),
         legend=dict(orientation="h", y=-0.15, x=0, title=None))
     settings.update(kwargs)          # a page can override any default, e.g. a wider margin
     fig.update_layout(**settings)
-    fig.update_xaxes(gridcolor="#E8EEF5", zerolinecolor="#CFD9E6", linecolor="#CFD9E6")
-    fig.update_yaxes(gridcolor="#E8EEF5", zerolinecolor="#CFD9E6", linecolor="#CFD9E6")
+    fig.update_xaxes(gridcolor="#E6ECF4", zerolinecolor="#C9D4E2", linecolor="#C9D4E2")
+    fig.update_yaxes(gridcolor="#E6ECF4", zerolinecolor="#C9D4E2", linecolor="#C9D4E2")
     return fig
 
 

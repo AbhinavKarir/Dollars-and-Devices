@@ -14,7 +14,7 @@ register["institution"] = register["institution_id"].map(data["names"]).fillna("
 if institution is not None:
     register = register[register["institution_id"] == institution]
 
-page_header(f"Asset disposition controls · {scope}", "Which retired lots are not accounted for, and who owns the fix?",
+page_header(f"Asset disposition controls for {scope}", "Which retired lots are not accounted for, and who owns the fix?",
             "Each business rule compares the asset register with vendor receipts. Every break becomes an exception "
             "with a rule, an owner, an age and a next step.")
 
@@ -27,7 +27,7 @@ left, right = st.columns(2)
 with left:
     st.subheader("Open exceptions by rule")
     counts = open_rows.groupby(["rule_id", "rule_name", "severity"]).size().reset_index(name="count")
-    counts["label"] = counts["rule_id"] + " · " + counts["severity"]
+    counts["label"] = counts["rule_id"] + " (" + counts["severity"] + ")"
     counts = counts.sort_values("count")
     fig = go.Figure(go.Bar(x=counts["count"], y=counts["label"], orientation="h", marker_color=BLUE,
                            text=counts["count"], textposition="outside", customdata=counts["rule_name"],

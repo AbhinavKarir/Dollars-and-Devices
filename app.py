@@ -25,8 +25,8 @@ except FileNotFoundError as error:
     st.stop()
 
 with st.sidebar:
-    st.html('<div class="brand">DOLLARS &amp; DEVICES</div>'
-            '<div class="note">Asset disposition controls · case study</div>')
+    st.html('<div class="brand">Dollars &amp; Devices</div>'
+            '<div class="note">An asset disposition controls case study</div>')
     st.selectbox("Quarter", data["quarters"], index=len(data["quarters"]) - 1, key="quarter",
                  help="Lots are counted in the quarter they were retired.")
     st.selectbox("Institution", [ALL] + list(data["names"].values()), key="institution")
