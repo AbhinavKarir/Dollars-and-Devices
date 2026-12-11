@@ -38,3 +38,35 @@ def cost_bridge(facts, quarter: str, previous: str, institution: str | None = No
     previous_kg, previous_cost = totals(previous)
     current_kg, current_cost = totals(quarter)
     return bridge(previous_kg, previous_cost, current_kg, current_cost)
+
+
+def mix_bridge(facts, quarter: str, previous: str, institution: str | None = None,
+               by: str = "device_type") -> dict:
+    """Split a cost change into three effects that add up exactly: volume, mix and rate.
+
+    - volume: more or less total weight, at last quarter's average rate
+    - mix:    a different blend of device types (ATMs are cheap per kg, laptops are not),
+              at last quarter's rate for each type
+    - rate:   each type's own rate changing, on this quarter's weight
+
+    A type with no weight last quarter is priced at last quarter's average rate, so the
+    three effects still add up to the whole change.
+    """
+    rows = facts if institution is None else facts[facts["institution_id"] == institution]
+
+    def by_type(q):
+        part = rows[rows["quarter"] == q].groupby(by)[["received_kg", "disposal_cost_cad"]].sum()
+        return part[part["received_kg"] > 0]
+
+    before, now = by_type(previous), by_type(quarter)
+    old_kg, old_cost = float(before["received_kg"].sum()), float(before["disposal_cost_cad"].sum())
+    new_kg, new_cost = float(now["received_kg"].sum()), float(now["disposal_cost_cad"].sum())
+    old_average = old_cost / old_kg if old_kg else 0.0
+    old_rate = (before["disposal_cost_cad"] / before["received_kg"]).reindex(now.index).fillna(old_average)
+    new_rate = now["disposal_cost_cad"] / now["received_kg"]
+    volume_effect = (new_kg - old_kg) * old_average
+    mix_effect = float((now["received_kg"] * old_rate).sum()) - new_kg * old_average
+    rate_effect = float((now["received_kg"] * (new_rate - old_rate)).sum())
+    return {"previous_total": old_cost, "current_total": new_cost, "previous_quantity": old_kg,
+            "current_quantity": new_kg, "volume_effect": volume_effect, "mix_effect": mix_effect,
+            "rate_effect": rate_effect, "change": new_cost - old_cost}

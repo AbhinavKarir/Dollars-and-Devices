@@ -239,6 +239,58 @@ def plant_defects(rng, lots: pd.DataFrame, receipts: pd.DataFrame):
     return lots, receipts, pd.DataFrame(key)
 
 
+# How long each vendor usually takes to send a destruction certificate (days: average, spread)
+CERTIFICATE_DAYS = {"VEN-1": (8, 3), "VEN-2": (15, 5), "VEN-3": (22, 7), "VEN-4": (12, 4)}
+
+# Plausible root causes for each kind of planted defect, found when an owner investigates
+CAUSES = {
+    "D01": ["Vendor paperwork delay", "Lost or untraceable lot"], "D02": ["Data entry error"],
+    "D03": ["Vendor weighing error", "Data entry error"], "D04": ["Data entry error"],
+    "D05": ["Vendor paperwork delay"], "D06": ["Data entry error"], "D08": ["Device mislabelled"],
+    "D09": ["Approved-vendor process bypassed"], "D10": ["Invoice error"],
+}
+NOT_DIAGNOSED = "Not yet diagnosed"
+
+
+def add_certificate_dates(rng, receipts: pd.DataFrame) -> pd.DataFrame:
+    """Date each certificate arrived: the receipt date plus the vendor's usual turnaround.
+
+    Uses its own random generator, so adding this column does not change any other number.
+    """
+    receipts = receipts.copy()
+    dates = []
+    for row in receipts.itertuples():
+        if row.certificate_received != "Y":
+            dates.append("")                                 # no certificate, so no date
+            continue
+        average, spread = CERTIFICATE_DAYS[row.vendor_id]
+        days = max(1, int(round(rng.normal(average, spread))))
+        received = date.fromisoformat(row.received_date)
+        dates.append(min(received + timedelta(days=days), AS_OF).isoformat())
+    receipts["certificate_date"] = dates
+    return receipts
+
+
+def add_causes(rng, key: pd.DataFrame, log: pd.DataFrame) -> pd.DataFrame:
+    """Give every planted exception a log row with a root cause.
+
+    Open exceptions have not been investigated yet, so their cause is "Not yet diagnosed".
+    """
+    log = log.set_index("exception_id")
+    rows = []
+    for defect in key.itertuples():
+        exception_id = f"{defect.rule_id}:{defect.record_id}"
+        if exception_id in log.index:
+            entry = log.loc[exception_id]
+            rows.append({"exception_id": exception_id, "status": entry["status"], "updated_on": entry["updated_on"],
+                         "note": entry["note"], "cause": str(rng.choice(CAUSES[defect.defect_type]))})
+        else:
+            rows.append({"exception_id": exception_id, "status": "Open",
+                         "updated_on": (AS_OF - timedelta(days=int(rng.integers(1, 20)))).isoformat(),
+                         "note": "Logged; not yet assigned", "cause": NOT_DIAGNOSED})
+    return pd.DataFrame(rows)
+
+
 def make_exception_log(rng, key: pd.DataFrame) -> pd.DataFrame:
     """Synthetic workflow history: what status each planted exception has reached."""
     notes = {"Investigating": "Owner contacted; awaiting response", "Resolved": "Evidence received and filed"}
@@ -293,12 +345,14 @@ def make_all(out_dir: Path = ROOT / "data") -> None:
     rng = np.random.default_rng(SEED)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "ap").mkdir(exist_ok=True)
+    extra = np.random.default_rng(SEED + 1)  # a second generator for fields added later, so old numbers stay the same
     lots = make_lots(rng)
     lots, receipts, key = plant_defects(rng, lots, make_receipts(rng, lots))
     tables = {
         "institutions": make_institutions(), "vendors": make_vendors(),
-        "quarterly_financials": make_financials(rng), "asset_lots": lots, "receipts": receipts,
-        "defect_key": key, "exception_log": make_exception_log(rng, key),
+        "quarterly_financials": make_financials(rng), "asset_lots": lots,
+        "receipts": add_certificate_dates(extra, receipts),
+        "defect_key": key, "exception_log": add_causes(extra, key, make_exception_log(rng, key)),
     }
     for name, frame in tables.items():
         frame.to_csv(out_dir / f"{name}.csv", index=False)

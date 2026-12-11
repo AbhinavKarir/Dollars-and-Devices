@@ -20,8 +20,8 @@ The dashboard answers this for six fictional institutions over eight quarters (2
 |---|---|
 | Executive summary | What needs attention this quarter? Three findings, one recommended action, eight KPIs, a downloadable report pack |
 | Performance | How do institutions compare? Ranking against target and peer median, 8-quarter trend, four standard comparisons |
-| Asset disposition controls | Which lots are not accounted for, and who owns the fix? Exception register with ageing, filters, evidence and CSV export |
-| Cost and vendors | What drove the change in cost? Volume vs rate bridge, cost per kg by vendor, invoices to query |
+| Asset disposition controls | Which lots are not accounted for, and who owns the fix? Deadlines by severity, root-cause Pareto, backlog trend, exception register with ageing, filters, evidence and CSV export |
+| Cost and vendors | What drove the change in cost? Volume, mix and rate bridge, vendor scorecard, certificate turnaround, invoices to query |
 | Definitions and data quality | Where does each number come from? KPI proof with an SQL cross-check, KPI and rule catalogues, how each rule works (with its code), data quality scorecard, data dictionary, glossary, file checker |
 
 ![Asset disposition controls](docs/images/controls.png)
@@ -48,7 +48,7 @@ data/*.csv ──► load checks ──► rule engine ──► exception regis
 ```sh
 python -m pip install -r requirements-dev.txt
 streamlit run app.py
-python -m unittest discover -s tests -t . -v     # 37 tests
+python -m unittest discover -s tests -t . -v     # 55 tests
 python scripts/make_data.py                      # rebuild the synthetic data (same seed, same files)
 ```
 

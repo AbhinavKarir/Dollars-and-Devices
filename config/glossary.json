@@ -21,7 +21,13 @@
   "Weighted (total over total)": "A portfolio figure made by dividing totals, so a large institution counts more than a small one.",
   "Peer median": "The middle value of the six institutions for the same KPI and quarter.",
   "Volume effect": "The part of a cost change caused by sending more or less weight, priced at last quarter's rate.",
-  "Rate effect": "The part of a cost change caused by paying more or less per kilogram, on this quarter's weight.",
+  "Rate effect": "The part of a cost change caused by each device type's price per kilogram changing, on this quarter's weight: the like-for-like price change.",
   "Recovery rate": "The share of received weight that vendors recorded as recycled or reused.",
-  "Synthetic data": "Invented data made by scripts/make_data.py from a fixed seed. It represents no real organisation."
+  "Synthetic data": "Invented data made by scripts/make_data.py from a fixed seed. It represents no real organisation.",
+  "Mix effect": "The part of a cost change caused by a different blend of device types (for example more ATMs and fewer laptops), each priced at last quarter's rate for its type.",
+  "Deadline": "How long an owner has to resolve an exception once it is detected, by severity (Critical 7 days, High 14, Medium 30, Low 45). Case-study assumptions in config/rules.json.",
+  "Root cause": "Why an exception happened, recorded once an owner investigates it (for example a data entry error or a vendor paperwork delay).",
+  "Pareto chart": "Causes sorted from most to least frequent, with the running share, so you can see which one or two fixes would remove the most exceptions.",
+  "Backlog": "Exceptions detected but not yet resolved at a point in time.",
+  "Certificate turnaround": "Days from a vendor receiving a lot to the destruction certificate arriving."
 }

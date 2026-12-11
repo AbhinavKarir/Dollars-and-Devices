@@ -10,7 +10,7 @@ from dollars_devices import fmt
 from dollars_devices.kpis import comparisons, kpi_value, previous_quarter
 from dollars_devices.rules import SEVERITY_ORDER
 from dollars_devices.status import ON, RANK, distance, status
-from dollars_devices.variance import cost_bridge
+from dollars_devices.variance import mix_bridge
 
 FINDING_KPIS = ["K3", "K4", "K5", "K7", "K8", "K1"]
 
@@ -40,16 +40,20 @@ def exception_finding(bundle: dict, institution=None) -> dict:
         "headline": f"{top['rule_name']}: {top['count']} open {plural}",
         "body": f"{top['severity']} severity. Owner: {top['owner']}. Next step: {top['action']}",
         "action": top["action"],
+        "rule_id": top["rule_id"],
         "link": {"page": "views/controls.py", "label": f"Open the {top['rule_id']} exceptions",
                  "state": {"register_rules": [top["rule_id"]]}},
     }
 
 
-def kpi_finding(bundle: dict, quarter: str, institution=None) -> dict:
-    """The KPI furthest on the wrong side of its target this quarter."""
+def kpi_finding(bundle: dict, quarter: str, institution=None, skip: set[str] | None = None) -> dict:
+    """The KPI furthest on the wrong side of its target this quarter.
+
+    `skip` lists KPIs another finding already covers, so the summary never says the same thing twice.
+    """
     candidates = []
     for kpi in bundle["kpis"]:
-        if kpi["id"] in FINDING_KPIS:
+        if kpi["id"] in FINDING_KPIS and kpi["id"] not in (skip or set()):
             value = kpi_value(kpi, bundle["data"], quarter, institution)["value"]
             label, near = status(value, kpi)
             if not fmt.is_missing(value):
@@ -81,22 +85,21 @@ def cost_finding(bundle: dict, quarter: str, institution=None) -> dict:
         return {"label": "K8 cost bridge", "tone": "neutral",
                 "headline": "No earlier quarter to compare with",
                 "body": f"{quarter} is the first quarter in the data, so no cost bridge can be calculated."}
-    b = cost_bridge(bundle["facts"], quarter, before, institution)
+    b = mix_bridge(bundle["facts"], quarter, before, institution)
     direction = "rose" if b["change"] >= 0 else "fell"
-    lever = "volume (how much weight was sent)" if abs(b["volume_effect"]) >= abs(b["rate_effect"]) \
-        else "rate (what was paid per kg)"
     return {
         "label": "K8 cost bridge", "tone": "neutral",
         "headline": f"Disposal cost {direction} {fmt.money(abs(b['change']))} against {before}",
-        "body": (f"Volume effect {fmt.money(b['volume_effect'], True)} ({fmt.kg(b['previous_quantity'])} → "
-                 f"{fmt.kg(b['current_quantity'])}). Rate effect {fmt.money(b['rate_effect'], True)} "
-                 f"(${b['previous_rate']:.2f} → ${b['current_rate']:.2f} per kg). The larger driver is {lever}. "
-                 "The rate effect also includes changes in device and vendor mix, and lots still in transit "
-                 "are not yet costed."),
+        "body": (f"Volume {fmt.money(b['volume_effect'], True)}, device mix {fmt.money(b['mix_effect'], True)}, "
+                 f"like-for-like rates {fmt.money(b['rate_effect'], True)}."),
+        "bridge": b, "previous": before,
         "link": {"page": "views/costs.py", "label": "See the cost bridge", "state": {}},
     }
 
 
 def build_findings(bundle: dict, quarter: str, institution=None) -> list[dict]:
-    return [exception_finding(bundle, institution), kpi_finding(bundle, quarter, institution),
-            cost_finding(bundle, quarter, institution)]
+    """Three findings. The KPI finding skips the KPI that the exception finding's rule already affects."""
+    first = exception_finding(bundle, institution)
+    related = {r["id"]: r.get("kpi") for r in bundle["rules_config"]["rules"]}
+    skip = {related.get(first.get("rule_id"))} - {None}
+    return [first, kpi_finding(bundle, quarter, institution, skip), cost_finding(bundle, quarter, institution)]

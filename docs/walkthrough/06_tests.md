@@ -2,7 +2,7 @@
 
 ## What it does
 
-The `tests/` folder holds 37 automated checks that run in seconds. They prove that the rules find exactly the planted mistakes, that KPIs use the right denominators and weighting, that SQL and pandas agree, and that every page opens without an error. GitHub runs them on every pull request.
+The `tests/` folder holds 55 automated checks that run in seconds. They prove that the rules find exactly the planted mistakes, that KPIs use the right denominators and weighting, that SQL and pandas agree, and that every page opens without an error. GitHub runs them on every pull request.
 
 *Business example:* if someone "improves" the match rate so that duplicate receipts count as matched, a test fails before that change can reach the live dashboard.
 
@@ -39,6 +39,7 @@ Two checks, two business promises: **we catch every real problem, and we don't c
 | `test_data.py` | Unsafe data rejected with line numbers; every problem listed; generator reproduces the files exactly; every column in the data dictionary |
 | `test_generalization.py` | The unchanged engine finds exactly the planted accounts-payable defects |
 | `test_explain.py` | Explanations use the KPI's real numbers; every finding link opens a real page; every term on a page is in the glossary |
+| `test_insights.py` | Deadline boundaries; resolved never overdue; Pareto sorted and ending at 100%; backlog adds up; every receipted lot in the scorecard once; certificate dates match certificates; the three bridge effects add up; findings never repeat |
 | `test_app.py` | Every page runs for all institutions and for one institution; the first quarter has no bridge but doesn't crash |
 
 ## A boundary test

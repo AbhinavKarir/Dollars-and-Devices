@@ -37,6 +37,10 @@ One function in `dollars_devices/rules.py` handles each type. A new rule of an e
 | allowed_values | A value is not on an approved list | Unapproved supplier |
 | outlier_vs_median | A ratio is far above its group's median | Freight cost per km by carrier |
 
+## Deadlines and root causes
+
+Each exception gets a due date: the day it was detected plus a number of days set by its severity in `config/rules.json` (Critical 7, High 14, Medium 30, Low 45). These are case-study assumptions. An unresolved exception past its due date is **overdue**; a resolved one never is. When an owner investigates, the root cause is recorded in `data/exception_log.csv` (for example *Data entry error* or *Vendor paperwork delay*). Open exceptions show *Not yet diagnosed*.
+
 ## Exception lifecycle
 
 Open → Investigating → Resolved. The status comes from `data/exception_log.csv` (synthetic). The age is counted from the day the exception became due. For R01 and R05 that is the end of the 30-day grace period; for the other rules it is the record date. Resolved exceptions stay in the register as an audit trail until the source record is corrected.

@@ -12,6 +12,9 @@
 | D6 | 2026-12 | K4 keeps data-bearing lots with no receipt in the denominator | With no receipt there is no proof; dropping them would flatter the KPI | Count only receipted lots |
 | D7 | 2026-12 | Weight and cost come from a lot's first receipt | A duplicate receipt must not double count | Sum all receipts |
 | D8 | 2026-12 | Plant defects with a seed and a key; test exact detection | Proves that the rules work and do not raise false alarms | Hand-made bad rows; no planted defects |
+| D10 | 2026-12 | Add a mix effect to the cost bridge | The two-way bridge called a shift towards pricier device types a "rate" increase; like-for-like prices actually fell | Keep the two-way bridge with a caveat |
+| D11 | 2026-12 | Deadlines by severity (Critical 7, High 14, Medium 30, Low 45 days) | Ageing alone doesn't say what is late; a deadline creates accountability | One deadline for all exceptions |
+| D12 | 2026-12 | Generate new fields (certificate dates, root causes) from a second random seed | Adding columns must not change any existing number, so earlier findings stay valid | Regenerate everything from one seed |
 | D9 | 2026-12 | Replace the household cash-reconciliation lab | It addressed a different audience; the asset-to-receipt reconciliation shows the same skill in the business context | Keep both |
 
 ## Assumptions
@@ -32,5 +35,5 @@
 | X1 | Synthetic data is mistaken for real performance | Fictional names, a banner on every page, statements in README |
 | X2 | Thresholds were never validated with real owners | All thresholds labelled as assumptions; first step with real data is validation |
 | X3 | A certificate proves a document exists, not that drives were destroyed | Stated in limits; real process would sample lots and audit vendors |
-| X4 | The rate effect in the cost bridge mixes price and device/vendor mix | Stated beside the chart; a mix effect could be added |
+| X4 | The bridge separates device-type mix from price, but not vendor mix | Device-type mix effect added (Dec 2026); vendor mix stays inside the rate effect |
 | X5 | The exception status log is synthetic, so ageing reflects invented workflow | Stated on the Controls page |

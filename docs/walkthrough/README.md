@@ -44,6 +44,7 @@ In words: **make the data → check it → run the rules → add up the KPIs →
 | 4 | [Cost bridge and findings](04_bridge_and_findings.md) | `dollars_devices/variance.py`, `findings.py` | 30 min |
 | 5 | [Pages and Streamlit](05_pages_and_streamlit.md) | `app.py`, `app_state.py`, `views/*.py` | 40 min |
 | 6 | [Tests](06_tests.md) | `tests/*.py` | 30 min |
+| 7 | [Deadlines, root causes and vendors](07_deadlines_causes_vendors.md) | `dollars_devices/insights.py`, `rules.py` (deadlines) | 40 min |
 
 One page per session is plenty. After each session, write three sentences in [my_notes.md](my_notes.md) about what the code does, in your own words. Those notes become your interview answers.
 
