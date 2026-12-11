@@ -129,6 +129,11 @@ def trend(kpi: dict, data: dict, quarters: list[str], institution: str | None = 
     return pd.DataFrame([{"quarter": q, **kpi_value(kpi, data, q, institution)} for q in quarters])
 
 
+def kpi_histories(kpis: list[dict], data: dict, quarters: list[str], institution: str | None = None) -> dict:
+    """Each KPI's value for every quarter, for the small trend lines. K6 is a snapshot, so it has none."""
+    return {k["id"]: trend(k, data, quarters, institution)["value"].tolist() for k in kpis if k["type"] != "count"}
+
+
 def comparisons(kpi: dict, data: dict, quarter: str, institution: str | None, names: dict) -> dict:
     """The four standard comparisons: last quarter, same quarter last year, target, peer median."""
     def value(q):

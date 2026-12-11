@@ -26,7 +26,7 @@
 **Findings (2026-Q3, all institutions; figures from the synthetic data).**
 1. **Certificate coverage (K4) is 87.0% against a 100% target.** Three data-bearing lots have had no destruction certificate for more than 30 days. One has been open for 338 days. This is the most serious exposure.
 2. **Asset match rate (K3) is 94.7% against 98%.** Harbourline Bank is at 75%, and every other institution is at 100%. This points to one institution's process, not a system-wide one.
-3. **Disposal cost rose $16,799 against 2026-Q2.** About $14,900 of that is volume (more weight retired) and about $1,900 is rate. The cost increase is mostly a volume story, not a pricing one.
+3. **Disposal cost rose $16,799 against 2026-Q2.** Volume (more weight retired) explains +$14,873 and a shift towards device types that cost more per kg explains +$2,932. Like-for-like prices actually fell by $1,007. The cost increase is mostly a volume story, not a pricing one.
 
 **Recommendation.** Escalate the three open certificate gaps to the vendor and hold payment until the certificates arrive. Ask Harbourline Bank's asset manager to explain its unmatched lots before the next quarter closes. No vendor price action is needed yet, but query the two invoices flagged by rule R10.
 

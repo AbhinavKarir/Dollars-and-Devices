@@ -161,7 +161,24 @@ def run_rules(tables: dict, config: dict, log: pd.DataFrame | None = None) -> pd
     register["age_band"] = pd.cut(register["age_days"], [-1, 15, 30, float("inf")],
                                   labels=["0–15 days", "16–30 days", "Over 30 days"]).astype(str)
     register = add_context(register, ctx, config.get("context_columns", []))
-    return add_status(register, log)
+    register = add_status(register, log)
+    return add_deadlines(register, config.get("deadline_days"), ctx.report_date)
+
+
+def add_deadlines(register: pd.DataFrame, deadline_days: dict | None, report_date: pd.Timestamp) -> pd.DataFrame:
+    """Give each exception a due date by severity, and flag unresolved ones that are past it.
+
+    Example: a Critical exception detected on 1 October with a 7-day deadline is due on
+    8 October; on a 20 October report date it is 12 days overdue.
+    """
+    if not deadline_days:
+        return register
+    days = register["severity"].map(deadline_days)
+    register["due_date"] = register["event_date"] + pd.to_timedelta(days, unit="D")
+    late = (report_date - register["due_date"]).dt.days.clip(lower=0)
+    register["is_overdue"] = (register["status"] != "Resolved") & (late > 0)
+    register["days_overdue"] = late.where(register["is_overdue"], 0).astype(int)
+    return register
 
 
 def add_context(register: pd.DataFrame, ctx, columns: list[str]) -> pd.DataFrame:
@@ -178,11 +195,16 @@ def add_context(register: pd.DataFrame, ctx, columns: list[str]) -> pd.DataFrame
 def add_status(register: pd.DataFrame, log: pd.DataFrame | None) -> pd.DataFrame:
     """Bring in the workflow status (Open / Investigating / Resolved). Exceptions not in the log are Open."""
     if log is None or log.empty:
-        log = pd.DataFrame(columns=["exception_id", "status", "note"])
-    log = log.rename(columns={"note": "status_note"})[["exception_id", "status", "status_note"]]
+        log = pd.DataFrame(columns=["exception_id", "status", "note", "updated_on", "cause"])
+    if "cause" not in log.columns:
+        log = log.assign(cause="Not yet diagnosed")
+    log = log.rename(columns={"note": "status_note"})[["exception_id", "status", "status_note", "updated_on", "cause"]]
     register = register.merge(log, on="exception_id", how="left")
     register["status"] = register["status"].fillna("Open")
     register["status_note"] = register["status_note"].fillna("")
+    register["cause"] = register["cause"].fillna("Not yet diagnosed")
+    register["resolved_on"] = pd.to_datetime(register["updated_on"].where(register["status"] == "Resolved"))
+    register = register.drop(columns="updated_on")
     order = register["severity"].map(SEVERITY_ORDER)
     return register.assign(_order=order).sort_values(["_order", "age_days"], ascending=[True, False]) \
         .drop(columns="_order").reset_index(drop=True)

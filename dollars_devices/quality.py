@@ -22,7 +22,10 @@ def pct(part: float, whole: float) -> float:
     return 100.0 * part / whole if whole else float("nan")
 
 
-def completeness(frame: pd.DataFrame) -> float:
+def completeness(frame: pd.DataFrame, optional: tuple[str, ...] = ()) -> float:
+    """Share of filled cells. Columns that are allowed to be blank (like a certificate date
+    for a lot with no certificate yet) are left out, because a blank there is not missing data."""
+    frame = frame.drop(columns=[c for c in optional if c in frame.columns])
     cells = frame.size
     blank = frame.isna().sum().sum() + (frame.astype(str).apply(lambda s: s.str.strip() == "")).sum().sum()
     return pct(cells - blank, cells)
@@ -30,6 +33,15 @@ def completeness(frame: pd.DataFrame) -> float:
 
 def uniqueness(frame: pd.DataFrame, key: list[str]) -> float:
     return pct((~frame.duplicated(key, keep=False)).sum(), len(frame))
+
+
+def receipt_rows_valid(receipts: pd.DataFrame) -> pd.Series:
+    """A receipt makes sense when recycled weight is not above received weight, and a certificate
+    date exists exactly when a certificate was received, on or after the receipt date."""
+    has_date = receipts["certificate_date"].notna()
+    date_ok = (has_date == (receipts["certificate_received"] == "Y")) & \
+        (~has_date | (receipts["certificate_date"] >= receipts["received_date"]))
+    return (receipts["recycled_weight_kg"] <= receipts["received_weight_kg"]) & date_ok
 
 
 def scorecard(tables: dict, report_date: str) -> pd.DataFrame:
@@ -43,8 +55,8 @@ def scorecard(tables: dict, report_date: str) -> pd.DataFrame:
          "uniqueness": uniqueness(lots, SCHEMAS["asset_lots"]["key"]),
          "consistency": pct(lots["institution_id"].isin(institutions).sum(), len(lots)),
          "newest_record": lots["retired_date"].max()},
-        {"table": "receipts", "completeness": completeness(receipts),
-         "validity": pct((receipts["recycled_weight_kg"] <= receipts["received_weight_kg"]).sum(), len(receipts)),
+        {"table": "receipts", "completeness": completeness(receipts, ("certificate_date",)),
+         "validity": pct(receipt_rows_valid(receipts).sum(), len(receipts)),
          "uniqueness": uniqueness(receipts, SCHEMAS["receipts"]["key"]),
          "consistency": pct(receipts["lot_id"].isin(lots["lot_id"]).sum(), len(receipts)),
          "newest_record": receipts["received_date"].max()},

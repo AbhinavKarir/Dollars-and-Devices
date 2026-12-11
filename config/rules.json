@@ -19,6 +19,13 @@
   "context_columns": [
     "institution_id"
   ],
+  "deadline_days": {
+    "Critical": 7,
+    "High": 14,
+    "Medium": 30,
+    "Low": 45
+  },
+  "deadline_note": "Days an owner has to resolve an exception once it is detected, by severity. Case-study assumptions.",
   "rules": [
     {
       "id": "R01",
@@ -27,7 +34,8 @@
       "grace_days": 30,
       "severity": "High",
       "owner": "IT asset manager",
-      "action": "Contact the vendor and request the receipt; if the lot cannot be found, open a lost-asset investigation."
+      "action": "Contact the vendor and request the receipt; if the lot cannot be found, open a lost-asset investigation.",
+      "kpi": "K3"
     },
     {
       "id": "R02",
@@ -35,7 +43,8 @@
       "type": "duplicate",
       "severity": "Medium",
       "owner": "Operations controller",
-      "action": "Check for a double posting and void the duplicate receipt."
+      "action": "Check for a double posting and void the duplicate receipt.",
+      "kpi": "K3"
     },
     {
       "id": "R03",
@@ -46,7 +55,8 @@
       "tolerance_pct": 5,
       "severity": "Medium",
       "owner": "IT asset manager",
-      "action": "Ask the vendor to reweigh, and compare the lot contents with the asset register."
+      "action": "Ask the vendor to reweigh, and compare the lot contents with the asset register.",
+      "kpi": "K5"
     },
     {
       "id": "R04",
@@ -68,7 +78,8 @@
       "severity": "Critical",
       "owner": "Information security lead",
       "action": "Escalate to the vendor, obtain the certificate and hold payment until it arrives.",
-      "flag_label": "destruction certificate"
+      "flag_label": "destruction certificate",
+      "kpi": "K4"
     },
     {
       "id": "R06",
@@ -135,7 +146,8 @@
       "multiple": 3,
       "severity": "Low",
       "owner": "Finance partner",
-      "action": "Query the invoice with the vendor before payment."
+      "action": "Query the invoice with the vendor before payment.",
+      "kpi": "K8"
     }
   ],
   "load_checks": "Missing columns, blank required values, unreadable numbers or dates, and zero or negative quantities, weights or amounts stop the load (rule R07). These problems make calculation unsafe, so they are rejected rather than reported."

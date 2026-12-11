@@ -37,3 +37,5 @@ defect_key,defect_type,Kind of defect planted,code,D01 to D10,D03
 defect_key,rule_id,Rule that must catch the defect,code,R01 to R10,R03
 defect_key,record_id,Record that was broken,code,a lot_id or receipt_id,REC-00064
 defect_key,description,What was changed,text,any,Received weight is 88% of expected
+receipts,certificate_date,Date the destruction certificate arrived (blank when there is no certificate),date,YYYY-MM-DD or blank; on or after received_date,2026-07-31
+exception_log,cause,Root cause recorded once the owner investigates,text,a cause such as Data entry error; Not yet diagnosed when still Open,Vendor paperwork delay

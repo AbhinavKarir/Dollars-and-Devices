@@ -17,8 +17,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 
-# Column types: "text", "date", "quarter", "number", "positive", "nonnegative",
-# or a list of allowed values.
+# Column types: "text", "date", "optional_date" (may be blank), "quarter", "number",
+# "positive", "nonnegative", or a list of allowed values.
 SCHEMAS = {
     "institutions": {"key": ["institution_id"],
                      "columns": {"institution_id": "text", "name": "text", "size_tier": "text"}},
@@ -37,10 +37,10 @@ SCHEMAS = {
                  "columns": {"receipt_id": "text", "lot_id": "text", "vendor_id": "text", "received_date": "date",
                              "received_weight_kg": "positive", "recycled_weight_kg": "nonnegative",
                              "certificate_received": ["Y", "N", "Not required"],
-                             "disposal_cost_cad": "nonnegative"}},
+                             "disposal_cost_cad": "nonnegative", "certificate_date": "optional_date"}},
     "exception_log": {"key": ["exception_id"],
                       "columns": {"exception_id": "text", "status": ["Open", "Investigating", "Resolved"],
-                                  "updated_on": "date", "note": "text"}},
+                                  "updated_on": "date", "note": "text", "cause": "text"}},
 }
 
 AP_SCHEMAS = {
@@ -68,7 +68,7 @@ def check_value(value: str, kind) -> bool:
         return value in kind
     if kind == "text":
         return True
-    if kind == "date":
+    if kind in ("date", "optional_date"):
         return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)) and not pd.isna(pd.to_datetime(value, errors="coerce"))
     if kind == "quarter":
         return bool(re.fullmatch(r"\d{4}-Q[1-4]", value))
@@ -95,6 +95,8 @@ def validate(frame: pd.DataFrame, schema: dict, label: str) -> list[str]:
     for column, kind in schema["columns"].items():
         for index, value in frame[column].items():
             line = index + 2
+            if value.strip() == "" and kind == "optional_date":
+                continue                          # allowed to be blank
             if value.strip() == "":
                 problems.append(f"{label} line {line}: '{column}' is blank")
             elif not check_value(value.strip(), kind):
@@ -116,8 +118,8 @@ def convert(frame: pd.DataFrame, schema: dict) -> pd.DataFrame:
     """Turn checked text columns into dates and numbers."""
     frame = frame.copy()
     for column, kind in schema["columns"].items():
-        if kind == "date":
-            frame[column] = pd.to_datetime(frame[column])
+        if kind in ("date", "optional_date"):
+            frame[column] = pd.to_datetime(frame[column].replace("", None))   # blank becomes "no date"
         elif kind in ("number", "positive", "nonnegative"):
             frame[column] = pd.to_numeric(frame[column])
     return frame

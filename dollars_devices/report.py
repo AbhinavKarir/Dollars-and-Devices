@@ -8,8 +8,10 @@ from dollars_devices.findings import build_findings, open_exceptions
 from dollars_devices.kpis import kpi_table
 
 STYLE = """
-body{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172B45;max-width:900px;margin:32px auto;padding:0 24px;line-height:1.5}
-h1{font-size:24px;margin:0}h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid #CFD9E6;padding-bottom:4px}
+body{font-family:"Public Sans",Segoe UI,Arial,sans-serif;color:#172B45;max-width:900px;margin:32px auto;
+     padding:0 24px;line-height:1.5}
+h1{font-family:"Source Serif 4",Georgia,serif;font-size:26px;font-weight:600;margin:0}
+h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid #CFD9E6;padding-bottom:4px}
 .banner{background:#E6EDF7;padding:8px 12px;font-size:13px;margin:12px 0}
 .card{border:1px solid #D6DFEA;border-left:4px solid #2459B8;padding:10px 14px;margin:10px 0}
 .label{font-size:11px;letter-spacing:.08em;color:#52657A;font-weight:600}
@@ -36,7 +38,9 @@ def report_pack_html(bundle: dict, quarter: str, institution: str | None = None)
         f"<td class='num'>{r.age_days}</td><td>{escape(r.owner)}</td><td>{escape(r.status)}</td></tr>"
         for r in exceptions.itertuples())
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<title>Dollars &amp; Devices report pack: {escape(quarter)}</title><style>{STYLE}</style></head><body>
+<title>Dollars &amp; Devices report pack: {escape(quarter)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>{STYLE}</style></head><body>
 <h1>Asset disposition controls: report pack</h1>
 <div>{escape(scope)}, {escape(quarter)}, report date {escape(bundle['report_date'])}</div>
 <div class="banner">All data is synthetic and every institution and vendor is fictional. Targets are case-study assumptions.</div>
